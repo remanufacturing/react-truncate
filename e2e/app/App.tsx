@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { MiddleTruncate, ShowMore, Truncate } from '../../src'
+import { CssTruncate, MiddleTruncate, ShowMore, Truncate } from '../../src'
 
 const LONG_TEXT =
   'This sentence keeps going so the component must clamp it safely. This extra copy ensures the browser truncates it in a narrow box.'
@@ -80,6 +80,8 @@ const boxStyle: React.CSSProperties = {
 }
 
 export const App: React.FC = () => {
+  const [cssExpanded, setCssExpanded] = useState(false)
+  const [cssClamped, setCssClamped] = useState(false)
   const [ready, setReady] = useState(false)
   const [showMoreState, setShowMoreState] = useState<'collapsed' | 'expanded'>(
     'collapsed',
@@ -113,7 +115,23 @@ export const App: React.FC = () => {
         lineHeight: 1.5,
       }}
     >
-      <h1>react-truncate e2e harness</h1>
+      <h1>CSS 轻量裁剪</h1>
+      <section
+        style={{ width: 300, lineHeight: '24px' }}
+        data-testid="css-example"
+      >
+        <CssTruncate
+          lines={3}
+          expanded={cssExpanded}
+          onClampChange={setCssClamped}
+        >
+          {LONG_TEXT.repeat(3)}
+        </CssTruncate>
+        <button onClick={() => setCssExpanded(!cssExpanded)}>
+          {cssExpanded ? '收起 CSS 文本' : '展开 CSS 文本'}
+        </button>
+        <p data-testid="css-state">{String(cssClamped)}</p>
+      </section>
       <div data-testid="e2e-ready">{String(ready)}</div>
 
       <section style={sectionStyle}>
