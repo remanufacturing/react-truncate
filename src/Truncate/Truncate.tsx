@@ -179,6 +179,11 @@ export const Truncate: React.FC<TruncateProps> = ({
       return
     }
 
+    const parent = targetRef.current?.parentElement
+    if (!parent) return
+    const layoutWidth = width || getContentWidth(parent)
+    if (!layoutWidth) return
+
     const measurer = createTextMeasurer(targetRef.current!, canvasContext)
     try {
       const plainTextResult = getPlainTextTruncation({
@@ -189,7 +194,7 @@ export const Truncate: React.FC<TruncateProps> = ({
         measureWidth: measurer.measure,
         middleTruncate,
         separator,
-        targetWidth,
+        targetWidth: layoutWidth,
         textRef: textRef.current,
         trimWhitespace,
         truncateAt,
@@ -206,7 +211,7 @@ export const Truncate: React.FC<TruncateProps> = ({
           rootNode: targetRef.current,
           separator,
           trimWhitespace,
-          width: targetWidth,
+          width: layoutWidth,
           truncateAt,
         })
 
