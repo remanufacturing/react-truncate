@@ -120,7 +120,7 @@ export interface TruncateProps extends DetailedHTMLProps {
    *
    * 默认情况下，假定文本使用空格作为分词约定（例如英语），
    *
-   * 但是不一定适合全部语言，不同的语言可以根据用语习惯指定其他符号， 例如中文内容时，可传入空字符串，从而得到更好的计算结果。
+   * 默认自动遵循 CJK 原生换行，仅在业务需要特定分词规则时设置自定义分隔符。
    *
    * @since V0.2.0
    * @default ' '

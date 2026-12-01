@@ -17,7 +17,6 @@ export interface TruncateGroupProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
   children: React.ReactNode
   lines?: number
-  gap?: number
   ellipsis?:
     | React.ReactNode
     | ((result: TruncateGroupResult) => React.ReactNode)
@@ -41,7 +40,6 @@ const resultFor = (
 export const TruncateGroup: React.FC<TruncateGroupProps> = ({
   children,
   lines = 1,
-  gap = 4,
   ellipsis,
   onTruncate,
   style,
@@ -74,7 +72,7 @@ export const TruncateGroup: React.FC<TruncateGroupProps> = ({
       phase: 'full',
     }
     setCount(items.length)
-  }, [items, limit, gap, ellipsis, revision, style, props.className])
+  }, [items, limit, ellipsis, revision, style, props.className])
 
   useBrowserLayoutEffect(() => {
     const node = root.current
@@ -164,7 +162,17 @@ export const TruncateGroup: React.FC<TruncateGroupProps> = ({
       ? ellipsis(info)
       : (ellipsis ?? `+${info.hiddenCount}`)
   return (
-    <div {...props} ref={root} style={{ ...style }}>
+    <div
+      {...props}
+      ref={root}
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'flex-start',
+        gap: 4,
+        ...style,
+      }}
+    >
       {items.slice(0, visibleCount).map((item, index) => (
         <span
           key={React.isValidElement(item) ? (item.key ?? index) : index}
@@ -172,7 +180,7 @@ export const TruncateGroup: React.FC<TruncateGroupProps> = ({
             display: 'inline-block',
             verticalAlign: 'top',
             whiteSpace: 'nowrap',
-            marginInlineEnd: gap,
+            flexShrink: 0,
           }}
         >
           {item}
@@ -185,6 +193,7 @@ export const TruncateGroup: React.FC<TruncateGroupProps> = ({
             verticalAlign: 'top',
             whiteSpace: 'nowrap',
             maxWidth: '100%',
+            flexShrink: 0,
             overflow: 'hidden',
             textOverflow: 'ellipsis',
           }}

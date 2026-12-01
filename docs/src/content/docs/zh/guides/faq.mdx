@@ -1,91 +1,25 @@
 ---
 title: 常见问题
-description: 可能容易被开发者遇到的问题解答，以及一些在 GitHub issue 反馈过的有意思的问题。
+description: 文本裁剪与布局更新的常见问题。
 ---
 
-import { AppliesTo, RelatedIssues } from '@/components/AppliesTo'
+## 只有容器宽度变化时，裁剪会更新吗？
 
-## 为什么仅容器宽度变化时没有更新组件？
+会。在支持 ResizeObserver 的浏览器中，组件自动监听容器尺寸，包括面板缩放及隐藏后重新显示。窗口 resize 仍作为兼容回退。无需修改 `key`、手动派发 resize 事件或传入刷新开关。
 
-<AppliesTo client:only="react" lang="zh" />
-<RelatedIssues client:only="react" lang="zh" issues={[18]} />
+保持组件实例不变，ShowMore 在容器变化时也能保留展开状态。
 
-目前，组件内置了对 [Window：Resize 事件](https://developer.mozilla.org/zh-CN/docs/Web/API/Window/resize_event) 的监听，当该事件触发时，会重新计算组件宽度，并更新显示内容。
+## 网络字体延迟加载怎么办？
 
-然而，在某些场景下，例如使用 [react-resizable-panels](https://github.com/bvaughn/react-resizable-panels) ，仅容器元素宽度变化，而浏览器窗口宽度保持不变，此时组件不会自动调整尺寸。
+字体加载完成后，组件会自动重算，即使容器宽度没有变化。CSS 大小写转换和 Canvas 不可用时的测量降级均由内部处理，无需选择测量模式。
 
-### 不处理的原因
+## 中文或中英文混排需要额外配置吗？
 
-为了避免不必要的性能开销，组件未内置对父节点的 [ResizeObserver](https://developer.mozilla.org/zh-CN/docs/Web/API/ResizeObserver) 监听。因此，当容器尺寸变化但窗口尺寸未变时，需要开发者自行决定触发重新渲染的时机，以确保组件正常响应布局调整。
+默认路径自动遵循 CJK 原生换行，并识别 CSS `word-break: break-all`。已有自定义 `separator` 继续保留，用于确有特殊分词规则的业务。
 
-### 推荐的解决方案
+## 什么时候需要使用可选能力？
 
-建议使用 `key` 来触发重新截断，当 `key` 更新时，节点将重新渲染，这是 [React 的能力](https://zh-hans.react.dev/reference/react/useState#resetting-state-with-a-key) 。
-
-#### 通过回调 API 触发
-
-设置一个变量，绑定 `key={refreshKey}` 到需要响应 Resize 变化的元素上。
-
-```tsx
-const [refreshKey, setRefreshKey] = useState(Date.now())
-
-// e.g. `<Truncate key={refreshKey} />`
-```
-
-当元素触发调整大小变化时，更新此值。
-
-```tsx
-const onResize = () => setRefreshKey(Date.now())
-
-// e.g. `<Panel onResize={onResize} />`
-```
-
-> 在线 demo: [CodeSandbox](https://codesandbox.io/p/sandbox/react-resizable-panels-forked-tjt38f?file=%2Fsrc%2FApp.js)
-
-#### 通过依赖触发
-
-如果存在能够触发 React.useEffect 的 State 依赖，也可以这样实现，声明一个通用的 Hook 。
-
-```ts
-// e.g. src/hooks/use-refresh-key.ts
-import { useEffect, useMemo, useState } from 'react'
-
-export const useRefreshKey = (deps: unknown[]) => {
-  const [refreshKey, setRefreshKey] = useState(Date.now())
-
-  /**
-   * 确保依赖项在渲染之间保持稳定。如果 deps 是数组，
-   * 将其转换为字符串以防止进入无限循环。
-   *
-   * ⚠️ 注意：`Array.prototype.toString()` 是浅层的且对顺序敏感，
-   * 对于对象或嵌套数组，可能不会按预期工作。
-   * 若需要更准确的判断，可考虑使用 JSON.stringify()，
-   * 或像 lodash.isEqual() 这样的深度比较函数。
-   */
-  const effectDeps = useMemo(
-    () => (Array.isArray(deps) ? deps.toString() : deps),
-    [deps],
-  )
-
-  useEffect(() => {
-    requestAnimationFrame(() => {
-      setRefreshKey(Date.now())
-    })
-  }, [effectDeps])
-
-  return {
-    refreshKey,
-  }
-}
-```
-
-将相关的 state 作为依赖，当依赖变化时，会自动更新 `refreshKey` 的值。
-
-```tsx
-const [width, setWidth] = useState(DEFAULT_WIDTH_VALUE)
-const [lines, setLines] = useState(DEFAULT_LINES_VALUE)
-
-const { refreshKey } = useRefreshKey([width, lines])
-
-// e.g. `<Truncate key={refreshKey} />`
-```
+- 可展开文本使用 ShowMore；需要自定义省略内容时使用 Truncate。
+- 只有业务要求保留完整单词时，才设置 `truncateAt="word"`。默认尽量保留更多文本。
+- 标签、头像等直接子节点需要完整保留时，使用 TruncateGroup。
+- 纯文本采用浏览器标准省略号时，可以使用 CssTruncate。传入文本和行数即可，状态回调按需使用。

@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import {
-  TruncateGroup,
   CssTruncate,
   MiddleTruncate,
   ShowMore,
   Truncate,
+  TruncateGroup,
 } from '../../src'
 
 const LONG_TEXT =
@@ -278,11 +278,7 @@ export const App: React.FC = () => {
         style={{ width: 300, lineHeight: '24px' }}
         data-testid="css-example"
       >
-        <CssTruncate
-          lines={3}
-          expanded={cssExpanded}
-          onClampChange={setCssClamped}
-        >
+        <CssTruncate lines={cssExpanded ? 0 : 3} onTruncate={setCssClamped}>
           {LONG_TEXT.repeat(3)}
         </CssTruncate>
         <button onClick={() => setCssExpanded(!cssExpanded)}>

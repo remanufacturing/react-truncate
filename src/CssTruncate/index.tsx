@@ -3,8 +3,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 export interface CssTruncateProps extends React.HTMLAttributes<HTMLDivElement> {
   children: string
   lines?: number
-  expanded?: boolean
-  onClampChange?: (clamped: boolean) => void
+  onTruncate?: (didTruncate: boolean) => void
 }
 const useBrowserLayoutEffect =
   typeof window === 'undefined' ? useEffect : useLayoutEffect
@@ -15,20 +14,20 @@ const useBrowserLayoutEffect =
 export const CssTruncate: React.FC<CssTruncateProps> = ({
   children,
   lines = 3,
-  expanded = false,
-  onClampChange,
+  onTruncate,
   style,
   ...props
 }) => {
   const root = useRef<HTMLDivElement>(null)
   const last = useRef<boolean | undefined>(undefined)
-  const callback = useRef(onClampChange)
-  callback.current = onClampChange
-  const limit =
-    Number.isSafeInteger(lines) && lines > 0 && !expanded ? lines : 0
+  const callback = useRef(onTruncate)
+  callback.current = onTruncate
+  const observesTruncation = typeof onTruncate === 'function'
+  const limit = Number.isSafeInteger(lines) && lines > 0 ? lines : 0
   const measure = useCallback(() => {
     const element = root.current
-    if (!element || !element.getClientRects().length) return
+    if (!callback.current || !element || !element.getClientRects().length)
+      return
     const clamped =
       !!limit &&
       (element.scrollHeight > element.clientHeight + 0.5 ||
@@ -41,9 +40,13 @@ export const CssTruncate: React.FC<CssTruncateProps> = ({
 
   useBrowserLayoutEffect(() => {
     measure()
-  }, [children, measure, props.className, style])
+  }, [children, measure, props.className, style, observesTruncation])
 
   useEffect(() => {
+    if (!observesTruncation) {
+      last.current = undefined
+      return
+    }
     let active = true
     let frame = 0
     const schedule = () => {
@@ -70,7 +73,7 @@ export const CssTruncate: React.FC<CssTruncateProps> = ({
       window.removeEventListener('resize', schedule)
       fonts?.removeEventListener('loadingdone', schedule)
     }
-  }, [measure])
+  }, [measure, observesTruncation])
 
   return (
     <div

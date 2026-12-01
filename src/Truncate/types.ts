@@ -65,11 +65,8 @@ export interface TruncateProps extends DetailedHTMLProps {
    * By default, text is assumed to use whitespace as a word segmentation
    * convention (e.g. English),
    *
-   * However, it may not be suitable for all languages. Different languages can
-   * specify other symbols according to usage habits.
-   *
-   * For example, when it comes to Chinese content, you can pass in an empty
-   * string to get better calculation results.
+   * The default automatically follows native CJK wrapping. Supply a custom
+   * separator only when the application requires specific segmentation rules.
    *
    * @since V0.2.0
    * @default ' '

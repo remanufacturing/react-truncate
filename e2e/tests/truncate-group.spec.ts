@@ -28,6 +28,13 @@ test('keeps whole interactive children and reports the hidden count after resizi
   })
   await expect(result).toHaveText('12/0')
   await expect(box.getByRole('button')).toHaveCount(12)
+  await box.evaluate((node) => {
+    node.style.width = '320px'
+    ;(node.firstElementChild as HTMLElement).style.gap = '80px'
+  })
+  await expect
+    .poll(async () => Number((await result.innerText()).split('/')[0]))
+    .toBeLessThan(counts[0])
   await box.getByRole('button', { name: '标签项目 1', exact: true }).click()
   await expect(page.getByTestId('group-clicks')).toHaveText('2')
   expect(errors).toEqual([])
