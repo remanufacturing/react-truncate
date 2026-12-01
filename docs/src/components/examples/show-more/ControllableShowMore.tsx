@@ -55,13 +55,8 @@ export const ControllableShowMore: React.FC<{
     ref.current?.toggleLines(e)
   }
 
-  const { refreshKey } = useRefreshKey([
-    width,
-    lines,
-    html,
-    custom,
-    preserveMarkup,
-  ])
+  // Width changes are observed by Truncate without remounting ShowMore.
+  const { refreshKey } = useRefreshKey([lines, html, custom, preserveMarkup])
 
   return (
     <div data-testid={testIdPrefix}>

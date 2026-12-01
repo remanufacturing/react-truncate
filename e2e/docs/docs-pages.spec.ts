@@ -284,3 +284,60 @@ test('docs show-more demo preserves inline markup without extra lines in Chinese
     demo.getByRole('link', { name: /(?:收起|Collapse)/ }),
   ).toBeVisible()
 })
+
+for (const preserveMarkup of [false, true]) {
+  test(`show-more width drag keeps its instance and three painted lines (preserveMarkup=${preserveMarkup})`, async ({
+    page,
+  }) => {
+    await page.goto('/reference/show-more/')
+    const demo = page.getByTestId('docs-show-more-demo-en')
+    await expect(
+      demo.getByRole('link', { name: 'Expand', exact: true }),
+    ).toBeVisible()
+    await setCheckbox(
+      page,
+      'docs-show-more-demo-en-preserve-markup',
+      preserveMarkup,
+    )
+    // Let the intentional mode change remount settle before measuring the drag.
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    )
+    const samples = await demo.evaluate(async (root) => {
+      const container = root.querySelector(
+        '[data-testid="docs-show-more-demo-en-container"]',
+      )!
+      const original = container.firstElementChild!
+      const slider = root.querySelector('input[type="range"]')!
+      const setter = Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        'value',
+      )!.set!
+      const samples: Array<{ same: boolean; height: number }> = []
+      for (let width = 100; width >= 50; width--) {
+        setter.call(slider, String(width))
+        slider.dispatchEvent(new Event('input', { bubbles: true }))
+        slider.dispatchEvent(new Event('change', { bubbles: true }))
+        await new Promise(requestAnimationFrame)
+        const current = container.firstElementChild!
+        samples.push({
+          same: original === current,
+          height: current.getBoundingClientRect().height,
+        })
+      }
+      return samples
+    })
+    expect(samples.every(({ same }) => same)).toBe(true)
+    expect(samples.every(({ height }) => height > 0 && height <= 72.5)).toBe(
+      true,
+    )
+    await demo.getByRole('link', { name: 'Expand', exact: true }).click()
+    await setRangeValue(page, 'docs-show-more-demo-en-width', 80)
+    await expect(
+      demo.getByRole('link', { name: 'Collapse', exact: true }),
+    ).toBeVisible()
+  })
+}
