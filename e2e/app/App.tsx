@@ -10,6 +10,8 @@ const ZH_SHOW_MORE_TEXT =
 const BREAK_ALL_TEXT =
   'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'.repeat(5)
 const WRAPPING_CASES = [
+  { id: 'mixed', text: LONG_TEXT + ZH_SHOW_MORE_TEXT + LONG_TEXT, className: undefined },
+  { id: 'chinese-default', text: ZH_SHOW_MORE_TEXT, className: undefined },
   { id: 'break-all', text: BREAK_ALL_TEXT, className: 'break-all' },
   { id: 'break-all-words', text: LONG_TEXT.repeat(3), className: 'break-all' },
 ]
