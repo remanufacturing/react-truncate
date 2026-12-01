@@ -210,34 +210,36 @@ export const Truncate: React.FC<TruncateProps> = ({
           truncateAt,
         })
 
-        setRenderTextRef(markupResult.didTruncate ? markupResult.result : children)
+        setRenderTextRef(
+          markupResult.didTruncate ? markupResult.result : children,
+        )
         truncate(markupResult.didTruncate)
         return
       }
 
-    if (!middleTruncate && targetRef.current) {
-      const browserResult = getBrowserTextTruncation({
-        ellipsis,
-        ellipsisNode: ellipsisRef.current,
-        fallback: plainTextResult,
-        lines,
-        node: textRef.current,
-        rootNode: targetRef.current,
-        separator,
-        trimWhitespace,
-        width,
-        truncateAt,
-      })
+      if (!middleTruncate && targetRef.current) {
+        const browserResult = getBrowserTextTruncation({
+          ellipsis,
+          ellipsisNode: ellipsisRef.current,
+          fallback: plainTextResult,
+          lines,
+          node: textRef.current,
+          rootNode: targetRef.current,
+          separator,
+          trimWhitespace,
+          width,
+          truncateAt,
+        })
 
-      if (browserResult) {
-        setRenderTextRef(browserResult.result)
-        truncate(browserResult.didTruncate)
-        return
+        if (browserResult) {
+          setRenderTextRef(browserResult.result)
+          truncate(browserResult.didTruncate)
+          return
+        }
       }
-    }
 
-    setRenderTextRef(plainTextResult.resultLines.map(renderLine))
-    truncate(plainTextResult.didTruncate)
+      setRenderTextRef(plainTextResult.resultLines.map(renderLine))
+      truncate(plainTextResult.didTruncate)
     } finally {
       measurer.dispose()
     }

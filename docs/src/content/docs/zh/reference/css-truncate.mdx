@@ -1,0 +1,18 @@
+---
+title: CssTruncate
+description: 使用浏览器原生能力进行轻量多行裁剪。
+---
+
+`CssTruncate` 通过 CSS 限制纯文本的显示行数，不逐字测量和切割字符串，适用于使用标准省略号的普通文本列表。
+
+```tsx
+import { CssTruncate } from '@re-dev/react-truncate'
+
+<CssTruncate lines={3} expanded={expanded} onClampChange={setClamped}>
+  {text}
+</CssTruncate>
+```
+
+`children` 是字符串；`lines` 默认为 3，零或无效值关闭裁剪。`expanded` 默认是 `false`，由外部控制。`onClampChange` 在首次可见测量及裁剪状态变化时返回布尔值，也会响应容器宽度和字体加载变化；展开后返回 `false`。
+
+全文仍保留在 DOM，支持选择与辅助技术读取。回调提供视觉裁剪状态，不提供裁剪后的字符串。此组件使用浏览器原生省略号，不支持自定义行内省略节点或中间裁剪；这些场景继续使用 `Truncate` 或 `ShowMore`。CSS 裁剪要求浏览器支持相关 line-clamp 属性，状态回调在浏览器布局后执行。

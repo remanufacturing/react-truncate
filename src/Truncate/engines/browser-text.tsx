@@ -30,9 +30,13 @@ export const getBrowserTextTruncation = ({
   // CSS break-all must be measured before inserting any hard line breaks.
   if (
     wordBreak !== 'break-all' &&
-    (separator !== ' ' || wordBreak === 'keep-all' ||
-      !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(text))
-  ) return null
+    (separator !== ' ' ||
+      wordBreak === 'keep-all' ||
+      !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(
+        text,
+      ))
+  )
+    return null
 
   // Measure flattened text so inline markup remains opt-in. Retain explicit brs.
   const plainNode = document.createElement('span')

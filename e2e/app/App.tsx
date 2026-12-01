@@ -1,5 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { TruncateGroup, MiddleTruncate, ShowMore, Truncate } from '../../src'
+import {
+  TruncateGroup,
+  CssTruncate,
+  MiddleTruncate,
+  ShowMore,
+  Truncate,
+} from '../../src'
 
 const LONG_TEXT =
   'This sentence keeps going so the component must clamp it safely. This extra copy ensures the browser truncates it in a narrow box.'
@@ -10,7 +16,11 @@ const ZH_SHOW_MORE_TEXT =
 const BREAK_ALL_TEXT =
   'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'.repeat(5)
 const WRAPPING_CASES = [
-  { id: 'mixed', text: LONG_TEXT + ZH_SHOW_MORE_TEXT + LONG_TEXT, className: undefined },
+  {
+    id: 'mixed',
+    text: LONG_TEXT + ZH_SHOW_MORE_TEXT + LONG_TEXT,
+    className: undefined,
+  },
   { id: 'chinese-default', text: ZH_SHOW_MORE_TEXT, className: undefined },
   { id: 'break-all', text: BREAK_ALL_TEXT, className: 'break-all' },
   { id: 'break-all-words', text: LONG_TEXT.repeat(3), className: 'break-all' },
@@ -90,6 +100,8 @@ const boxStyle: React.CSSProperties = {
 export const App: React.FC = () => {
   const [groupClicks, setGroupClicks] = useState(0)
   const [groupResult, setGroupResult] = useState('')
+  const [cssExpanded, setCssExpanded] = useState(false)
+  const [cssClamped, setCssClamped] = useState(false)
   const [ready, setReady] = useState(false)
   const [showMoreState, setShowMoreState] = useState<'collapsed' | 'expanded'>(
     'collapsed',
@@ -121,7 +133,10 @@ export const App: React.FC = () => {
     >
       <style>{'.break-all { word-break: break-all; }'}</style>
       <h1>Issue #37 — word-break: break-all</h1>
-      <p>每组先显示修复后的折叠效果，再显示浏览器原生全文换行，方便对照。可点击 Expand / Collapse 展开和收起。</p>
+      <p>
+        每组先显示修复后的折叠效果，再显示浏览器原生全文换行，方便对照。可点击
+        Expand / Collapse 展开和收起。
+      </p>
       <h2>指定宽度：120px，最多 3 行</h2>
       <div data-testid="native-explicit-width" style={{ width: 400 }}>
         <Truncate lines={3} width={120} className="break-all">
@@ -168,17 +183,51 @@ export const App: React.FC = () => {
       >
         <ShowMore lines={3}>{LONG_TEXT.repeat(4)}</ShowMore>
       </div>
-      <button onClick={async () => {
-        const font = new FontFace('LateAudit', 'local("Arial"), local("Liberation Sans")', { sizeAdjust: '160%' })
-        document.fonts.add(font)
-        await document.fonts.load('16px LateAudit')
-      }}>加载较宽字体</button>
-      {['normal', 'uppercase', 'padding', 'font', 'explicit'].map(id => <section key={id}>
-        <div data-testid={`measure-${id}`} style={{ width: 220, boxSizing: 'border-box', padding: id === 'padding' ? '16px' : 0, border: id === 'padding' ? '3px solid #aaa' : undefined, font: '16px Arial', lineHeight: '24px', fontFamily: id === 'font' ? 'LateAudit, Arial' : 'Arial', textTransform: id === 'uppercase' ? 'uppercase' : undefined }}>
-          <Truncate lines={2} width={id === 'explicit' ? 120 : 0}>{LONG_TEXT.repeat(3)}</Truncate>
-        </div>
-      </section>)}
-      <div data-testid="measure-middle" style={{ width: 160, font: '16px Arial', textTransform: 'uppercase', lineHeight: '24px' }}><MiddleTruncate end={4}>{FILE_NAME}</MiddleTruncate></div>
+      <button
+        onClick={async () => {
+          const font = new FontFace(
+            'LateAudit',
+            'local("Arial"), local("Liberation Sans")',
+            { sizeAdjust: '160%' },
+          )
+          document.fonts.add(font)
+          await document.fonts.load('16px LateAudit')
+        }}
+      >
+        加载较宽字体
+      </button>
+      {['normal', 'uppercase', 'padding', 'font', 'explicit'].map((id) => (
+        <section key={id}>
+          <div
+            data-testid={`measure-${id}`}
+            style={{
+              width: 220,
+              boxSizing: 'border-box',
+              padding: id === 'padding' ? '16px' : 0,
+              border: id === 'padding' ? '3px solid #aaa' : undefined,
+              font: '16px Arial',
+              lineHeight: '24px',
+              fontFamily: id === 'font' ? 'LateAudit, Arial' : 'Arial',
+              textTransform: id === 'uppercase' ? 'uppercase' : undefined,
+            }}
+          >
+            <Truncate lines={2} width={id === 'explicit' ? 120 : 0}>
+              {LONG_TEXT.repeat(3)}
+            </Truncate>
+          </div>
+        </section>
+      ))}
+      <div
+        data-testid="measure-middle"
+        style={{
+          width: 160,
+          font: '16px Arial',
+          textTransform: 'uppercase',
+          lineHeight: '24px',
+        }}
+      >
+        <MiddleTruncate end={4}>{FILE_NAME}</MiddleTruncate>
+      </div>
       <h1>不可拆分内容组</h1>
       <p>每个按钮完整显示；拖动容器宽度时，自动显示剩余数量。</p>
       <div
@@ -224,11 +273,39 @@ export const App: React.FC = () => {
           {['First item', 'Second item', 'Third item']}
         </TruncateGroup>
       </div>
+      <h1>CSS 轻量裁剪</h1>
+      <section
+        style={{ width: 300, lineHeight: '24px' }}
+        data-testid="css-example"
+      >
+        <CssTruncate
+          lines={3}
+          expanded={cssExpanded}
+          onClampChange={setCssClamped}
+        >
+          {LONG_TEXT.repeat(3)}
+        </CssTruncate>
+        <button onClick={() => setCssExpanded(!cssExpanded)}>
+          {cssExpanded ? '收起 CSS 文本' : '展开 CSS 文本'}
+        </button>
+        <p data-testid="css-state">{String(cssClamped)}</p>
+      </section>
       <div data-testid="e2e-ready">{String(ready)}</div>
-      {(['character', 'word'] as const).map(truncateAt => <section key={truncateAt}>
-        <div data-testid={`word-${truncateAt}`} style={{ width: 180 }}><ShowMore lines={2} truncateAt={truncateAt}>{LONG_TEXT}</ShowMore></div>
-        <div data-testid={`word-markup-${truncateAt}`} style={{ width: 180 }}><Truncate lines={2} truncateAt={truncateAt} preserveMarkup><strong>This sentence</strong> keeps going so the component must clamp it safely and preserve complete words.</Truncate></div>
-      </section>)}
+      {(['character', 'word'] as const).map((truncateAt) => (
+        <section key={truncateAt}>
+          <div data-testid={`word-${truncateAt}`} style={{ width: 180 }}>
+            <ShowMore lines={2} truncateAt={truncateAt}>
+              {LONG_TEXT}
+            </ShowMore>
+          </div>
+          <div data-testid={`word-markup-${truncateAt}`} style={{ width: 180 }}>
+            <Truncate lines={2} truncateAt={truncateAt} preserveMarkup>
+              <strong>This sentence</strong> keeps going so the component must
+              clamp it safely and preserve complete words.
+            </Truncate>
+          </div>
+        </section>
+      ))}
 
       <section style={sectionStyle}>
         <h2>Truncate</h2>

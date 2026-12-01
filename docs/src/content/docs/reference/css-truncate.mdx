@@ -1,0 +1,18 @@
+---
+title: CssTruncate
+description: Lightweight native multiline clamping for plain text.
+---
+
+`CssTruncate` uses CSS line clamping. It keeps the original text in the DOM and does not measure or slice individual characters. It is suitable for plain-text lists that use the browser's standard ellipsis.
+
+```tsx
+import { CssTruncate } from '@re-dev/react-truncate'
+
+<CssTruncate lines={3} expanded={expanded} onClampChange={setClamped}>
+  {text}
+</CssTruncate>
+```
+
+`children` is a string. `lines` defaults to `3`; zero or an invalid value disables clamping. `expanded` defaults to `false` and can be controlled externally. `onClampChange` receives a boolean after the first visible measurement and when clipping status changes, including after container resizing or font loading. Expanded text reports `false`.
+
+The callback reports visual clipping, not a sliced text value. Full text remains present for selection and accessibility. The component uses the browser's line-clamp ellipsis and does not support a custom inline ellipsis node or middle truncation. Use `Truncate` or `ShowMore` for those behaviors. CSS clamping requires browser support for the line-clamp properties; status reporting runs in the browser after layout.

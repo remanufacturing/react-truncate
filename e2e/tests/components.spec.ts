@@ -166,7 +166,12 @@ const readLines = (node: Element) => {
   return [...lines.values()].map((line) => line.trim())
 }
 
-for (const scenario of ['break-all', 'break-all-words', 'mixed', 'chinese-default']) {
+for (const scenario of [
+  'break-all',
+  'break-all-words',
+  'mixed',
+  'chinese-default',
+]) {
   test(`${scenario} follows native wrapping through resize and toggling`, async ({
     page,
   }) => {
