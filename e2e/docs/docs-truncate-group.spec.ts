@@ -13,27 +13,37 @@ for (const lang of ['en', 'zh']) {
     await expect(group.getByRole('button')).toHaveCount(0)
     await expect(demo.getByRole('status')).toHaveCount(0)
     const items = group.locator(':scope > span')
-    const marker = items.last()
     const verifyCount = async (custom: boolean) => {
-      await expect(marker).toHaveText(
-        custom ? (lang === 'zh' ? /还有 \d+ 项/ : /\d+ more items/) : /^\+\d+$/,
-      )
-      const visible = (await items.count()) - 1
-      expect(Number((await marker.innerText()).match(/\d+/)![0])).toBe(
-        12 - visible,
-      )
-      expect(
-        await group.evaluate((node) => {
-          const bounds = node.getBoundingClientRect()
-          const children = [...node.children].map((child) =>
-            child.getBoundingClientRect(),
-          )
-          return (
-            new Set(children.map((child) => Math.round(child.top))).size ===
-              1 && children.every((child) => child.right <= bounds.right + 0.5)
-          )
-        }),
-      ).toBe(true)
+      const pattern = custom
+        ? lang === 'zh'
+          ? /^还有 (\d+) 项$/
+          : /^(\d+) more items$/
+        : /^\+(\d+)$/
+      let visible = 0
+      await expect
+        .poll(async () => {
+          const snapshot = await group.evaluate((node) => {
+            const bounds = node.getBoundingClientRect()
+            const children = [...node.children]
+            const rects = children.map((child) => child.getBoundingClientRect())
+            const lastText = (
+              children[children.length - 1]?.textContent ?? ''
+            ).trim()
+            const singleRow =
+              new Set(rects.map((rect) => Math.round(rect.top))).size === 1 &&
+              rects.every((rect) => rect.right <= bounds.right + 0.5)
+            return {
+              count: children.length,
+              lastText,
+              singleRow,
+            }
+          })
+          const match = snapshot.lastText.match(pattern)
+          if (!match) return false
+          visible = snapshot.count - 1
+          return snapshot.singleRow && Number(match[1]) === 12 - visible
+        })
+        .toBe(true)
       return visible
     }
     await expect(toggle).not.toBeChecked()

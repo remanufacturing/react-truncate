@@ -173,10 +173,12 @@ for (const locale of docsLocales) {
     const content = getVisibleByTestId(page, `${testIdPrefix}-content`)
     const container = page.getByTestId(`${testIdPrefix}-container`)
 
-    await expect(content).toContainText('…')
-    const initialText = await content.innerText()
-    expect(initialText).toContain('…')
-    expect(initialText.endsWith('…')).toBeFalsy()
+    await expect
+      .poll(async () => {
+        const text = await content.innerText()
+        return text.includes('…') && !text.endsWith('…')
+      })
+      .toBe(true)
 
     await setRangeValue(page, `${testIdPrefix}-width`, 60)
     await setRangeValue(page, `${testIdPrefix}-end`, 12)
@@ -189,9 +191,12 @@ for (const locale of docsLocales) {
     ).toHaveValue('12')
     await expect(container).toHaveAttribute('style', /width: 60%/)
 
-    const adjustedText = await content.innerText()
-    expect(adjustedText).toContain('…')
-    expect(adjustedText.endsWith('…')).toBeFalsy()
+    await expect
+      .poll(async () => {
+        const text = await content.innerText()
+        return text.includes('…') && !text.endsWith('…')
+      })
+      .toBe(true)
   })
 
   test(`docs truncate page exposes localized preserveMarkup guidance in ${locale.lang}`, async ({
