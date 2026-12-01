@@ -1,21 +1,24 @@
 import { expect, test } from '@playwright/test'
 
 const setRangeValue = async (page, testId: string, value: number) => {
-  await page.getByTestId(testId).evaluate((node, nextValue) => {
-    const input = node as HTMLInputElement
-    const descriptor = Object.getOwnPropertyDescriptor(
-      HTMLInputElement.prototype,
-      'value',
-    )
+  await page
+    .getByTestId(testId)
+    .getByRole('slider')
+    .evaluate((node, nextValue) => {
+      const input = node as HTMLInputElement
+      const descriptor = Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        'value',
+      )
 
-    descriptor?.set?.call(input, String(nextValue))
-    input.dispatchEvent(new Event('input', { bubbles: true }))
-    input.dispatchEvent(new Event('change', { bubbles: true }))
-  }, value)
+      descriptor?.set?.call(input, String(nextValue))
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+    }, value)
 }
 
 const setCheckbox = async (page, testId: string, checked: boolean) => {
-  const input = page.getByTestId(`${testId}-input`)
+  const input = page.getByTestId(testId)
 
   if ((await input.isChecked()) !== checked) {
     await page.getByTestId(testId).click()
@@ -77,12 +80,12 @@ test('docs home switches between English and Chinese', async ({ page }) => {
     page.getByRole('heading', { name: 'React Truncate' }),
   ).toBeVisible()
 
-  const languageSelect = page.locator('starlight-lang-select select')
-
-  await languageSelect.selectOption('/zh/')
+  await page.getByRole('button', { name: 'Change language' }).click()
+  await page.getByRole('menuitem', { name: '简体中文' }).click()
   await expect(page).toHaveURL(/\/zh\/$/)
 
-  await languageSelect.selectOption('/')
+  await page.getByRole('button', { name: '切换语言' }).click()
+  await page.getByRole('menuitem', { name: 'English' }).click()
   await expect(page).toHaveURL(/\/$/)
 })
 
@@ -143,6 +146,14 @@ for (const locale of docsLocales) {
     await page.goto(`${locale.prefix}/reference/show-more/`)
     await expect(page.getByText(locale.tooltipText)).toBeVisible()
 
+    const trigger = page.getByTestId(`docs-tooltip-show-more-${locale.lang}`)
+    const background = await page
+      .getByTestId(`docs-dialog-show-more-${locale.lang}`)
+      .evaluate((node) => getComputedStyle(node).backgroundColor)
+    expect(background).not.toBe('rgba(0, 0, 0, 0)')
+    await expect(trigger).toHaveCSS('background-color', background)
+    await expect(trigger).toHaveCSS('padding', '12px')
+
     const tooltip = await hoverVisibleTooltip(
       page,
       `docs-tooltip-show-more-${locale.lang}`,
@@ -162,6 +173,7 @@ for (const locale of docsLocales) {
     const content = getVisibleByTestId(page, `${testIdPrefix}-content`)
     const container = page.getByTestId(`${testIdPrefix}-container`)
 
+    await expect(content).toContainText('…')
     const initialText = await content.innerText()
     expect(initialText).toContain('…')
     expect(initialText.endsWith('…')).toBeFalsy()
@@ -169,8 +181,12 @@ for (const locale of docsLocales) {
     await setRangeValue(page, `${testIdPrefix}-width`, 60)
     await setRangeValue(page, `${testIdPrefix}-end`, 12)
 
-    await expect(page.getByTestId(`${testIdPrefix}-width`)).toHaveValue('60')
-    await expect(page.getByTestId(`${testIdPrefix}-end`)).toHaveValue('12')
+    await expect(
+      page.getByTestId(`${testIdPrefix}-width`).getByRole('slider'),
+    ).toHaveValue('60')
+    await expect(
+      page.getByTestId(`${testIdPrefix}-end`).getByRole('slider'),
+    ).toHaveValue('12')
     await expect(container).toHaveAttribute('style', /width: 60%/)
 
     const adjustedText = await content.innerText()
@@ -241,7 +257,7 @@ test('docs show-more demo preserves inline markup without extra lines in Chinese
 }) => {
   await page.goto('/zh/reference/show-more/')
 
-  await setRangeValue(page, 'docs-show-more-demo-zh-width', 60)
+  await setRangeValue(page, 'docs-show-more-demo-zh-width', 80)
   await setRangeValue(page, 'docs-show-more-demo-zh-lines', 3)
   await setCheckbox(page, 'docs-show-more-demo-zh-html', true)
   await setCheckbox(page, 'docs-show-more-demo-zh-custom', false)
