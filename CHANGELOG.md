@@ -1,3 +1,21 @@
+# [0.7.0](https://github.com/remanufacturing/react-truncate/compare/v0.6.0...v0.7.0) (2026-12-01)
+
+
+### Bug Fixes
+
+* **truncate:** follow native CJK line breaks ([d98a468](https://github.com/remanufacturing/react-truncate/commit/d98a468166a0e49fb2be8692c5d5c25c45742e3d))
+* **truncate:** honor CSS break-all wrapping ([1205d8d](https://github.com/remanufacturing/react-truncate/commit/1205d8d0df91599f5cbbf2889061a164540eea3f))
+* **truncate:** prevent flicker during container resizing ([8df6b5a](https://github.com/remanufacturing/react-truncate/commit/8df6b5a823ba92537a0797179c9976a53e69571a))
+* **truncate:** refresh font metrics and measure content width ([30411f5](https://github.com/remanufacturing/react-truncate/commit/30411f589d97c3f0773a5eb3fbd401b682d25eff))
+
+
+### Features
+
+* **truncate-group:** preserve indivisible interactive items ([23f6a52](https://github.com/remanufacturing/react-truncate/commit/23f6a522cb5da8451b3b79bb4d33740c1dc18e12))
+* **truncate:** support whole-word truncation ([9b8ff76](https://github.com/remanufacturing/react-truncate/commit/9b8ff76d92b3c15591e7f279ed18742f51c92a66))
+
+
+
 # [0.6.0](https://github.com/remanufacturing/react-truncate/compare/v0.5.2...v0.6.0) (2026-03-08)
 
 
