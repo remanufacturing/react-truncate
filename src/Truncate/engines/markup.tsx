@@ -16,6 +16,7 @@ interface MarkupTruncationOptions {
   rootNode: HTMLSpanElement | null
   separator: string
   trimWhitespace: boolean
+  width?: number
 }
 
 interface MarkupTruncationResult {
@@ -245,6 +246,7 @@ export const getMarkupTruncation = ({
   rootNode,
   separator,
   trimWhitespace,
+  width,
 }: MarkupTruncationOptions): MarkupTruncationResult => {
   if (!node) {
     return {
@@ -271,10 +273,11 @@ export const getMarkupTruncation = ({
 
   const measureRoot = createMeasureRoot(
     rootNode,
-    getAvailableWidth(
-      rootNode,
-      rootNode?.parentElement?.getBoundingClientRect().width || 0,
-    ),
+    width ||
+      getAvailableWidth(
+        rootNode,
+        rootNode?.parentElement?.getBoundingClientRect().width || 0,
+      ),
   )
 
   document.body.appendChild(measureRoot)

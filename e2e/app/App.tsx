@@ -7,6 +7,12 @@ const SHOW_MORE_TEXT =
   'ShowMore should reveal the hidden text after interaction and allow collapsing again without leaving the browser page.'
 const ZH_SHOW_MORE_TEXT =
   '显示更多组件在中文内容下也应该能正确展开和收起，并且不应该因为没有空格分词而出现异常的裁剪结果。为了稳定触发折叠状态，这里补充一段更长的中文文本。'
+const BREAK_ALL_TEXT =
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'.repeat(5)
+const WRAPPING_CASES = [
+  { id: 'break-all', text: BREAK_ALL_TEXT, className: 'break-all' },
+  { id: 'break-all-words', text: LONG_TEXT.repeat(3), className: 'break-all' },
+]
 const FILE_NAME = 'Quarterly-operating-report-final-reviewed-version-2026.pdf'
 const ZH_FILE_NAME = '客户合同归档最终审核版本-2026.pdf'
 const RESIZE_TEXT =
@@ -113,7 +119,49 @@ export const App: React.FC = () => {
         lineHeight: 1.5,
       }}
     >
-      <h1>react-truncate e2e harness</h1>
+      <style>{'.break-all { word-break: break-all; }'}</style>
+      <h1>Issue #37 — word-break: break-all</h1>
+      <p>每组先显示修复后的折叠效果，再显示浏览器原生全文换行，方便对照。可点击 Expand / Collapse 展开和收起。</p>
+      <h2>指定宽度：120px，最多 3 行</h2>
+      <div data-testid="native-explicit-width" style={{ width: 400 }}>
+        <Truncate lines={3} width={120} className="break-all">
+          {BREAK_ALL_TEXT}
+        </Truncate>
+      </div>
+      <div
+        data-testid="native-explicit-reference"
+        className="break-all"
+        style={{ width: 120 }}
+      >
+        {BREAK_ALL_TEXT}
+      </div>
+      <h2>短文本与手动换行</h2>
+      <div data-testid="native-short" style={{ width: 240 }}>
+        <ShowMore lines={3} className="break-all">
+          <strong>Hello</strong>
+          <br />
+          World
+        </ShowMore>
+      </div>
+      {WRAPPING_CASES.map(({ id, text, className }) => (
+        <section key={id} style={sectionStyle}>
+          <h2>{id}</h2>
+          <p>修复后：最多 3 行</p>
+          <div data-testid={`${id}-actual`} style={{ width: resizeWidth }}>
+            <ShowMore lines={3} className={className}>
+              {text}
+            </ShowMore>
+          </div>
+          <p>浏览器原生全文换行参考</p>
+          <div
+            data-testid={`${id}-native`}
+            className={className}
+            style={{ width: resizeWidth }}
+          >
+            {text}
+          </div>
+        </section>
+      ))}
       <div data-testid="e2e-ready">{String(ready)}</div>
 
       <section style={sectionStyle}>
