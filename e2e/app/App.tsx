@@ -178,6 +178,10 @@ export const App: React.FC = () => {
       </section>)}
       <div data-testid="measure-middle" style={{ width: 160, font: '16px Arial', textTransform: 'uppercase', lineHeight: '24px' }}><MiddleTruncate end={4}>{FILE_NAME}</MiddleTruncate></div>
       <div data-testid="e2e-ready">{String(ready)}</div>
+      {(['character', 'word'] as const).map(truncateAt => <section key={truncateAt}>
+        <div data-testid={`word-${truncateAt}`} style={{ width: 180 }}><ShowMore lines={2} truncateAt={truncateAt}>{LONG_TEXT}</ShowMore></div>
+        <div data-testid={`word-markup-${truncateAt}`} style={{ width: 180 }}><Truncate lines={2} truncateAt={truncateAt} preserveMarkup><strong>This sentence</strong> keeps going so the component must clamp it safely and preserve complete words.</Truncate></div>
+      </section>)}
 
       <section style={sectionStyle}>
         <h2>Truncate</h2>

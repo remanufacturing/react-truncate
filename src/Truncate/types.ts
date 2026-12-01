@@ -43,6 +43,13 @@ export interface TruncateProps extends DetailedHTMLProps {
   trimWhitespace?: boolean
 
   /**
+   * Preserve complete whitespace-delimited words on the last line. Defaults to
+   * character truncation. Ignored for middle truncation. An oversized first
+   * word produces only the ellipsis in word mode.
+   */
+  truncateAt?: 'character' | 'word'
+
+  /**
    * Specify the width of the outer element,
    *
    * If specified, the calculation of the content will be based on this number.

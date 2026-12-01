@@ -23,6 +23,7 @@ export const Truncate: React.FC<TruncateProps> = ({
   ellipsis = '…',
   lines: initialLines = 1,
   trimWhitespace = false,
+  truncateAt = 'character',
   width = 0,
   separator = ' ',
   middle: middleTruncate = false,
@@ -191,6 +192,7 @@ export const Truncate: React.FC<TruncateProps> = ({
         targetWidth,
         textRef: textRef.current,
         trimWhitespace,
+        truncateAt,
       })
 
       if (preserveMarkup && !middleTruncate) {
@@ -205,6 +207,7 @@ export const Truncate: React.FC<TruncateProps> = ({
           separator,
           trimWhitespace,
           width: targetWidth,
+          truncateAt,
         })
 
         setRenderTextRef(markupResult.didTruncate ? markupResult.result : children)
@@ -223,6 +226,7 @@ export const Truncate: React.FC<TruncateProps> = ({
         separator,
         trimWhitespace,
         width,
+        truncateAt,
       })
 
       if (browserResult) {
@@ -251,6 +255,7 @@ export const Truncate: React.FC<TruncateProps> = ({
     separator,
     targetWidth,
     trimWhitespace,
+    truncateAt,
     truncate,
     width,
   ])

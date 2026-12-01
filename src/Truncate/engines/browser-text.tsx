@@ -13,6 +13,7 @@ interface BrowserTextOptions {
   separator: string
   trimWhitespace: boolean
   width: number
+  truncateAt?: 'character' | 'word'
 }
 
 export const getBrowserTextTruncation = ({
