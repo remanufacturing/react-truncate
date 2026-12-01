@@ -1,0 +1,25 @@
+---
+title: TruncateGroup
+description: 按行保留完整的交互内容项。
+---
+
+`TruncateGroup` 将每个直接子节点视为不可拆分的内容项，适用于标签、头像和按钮。可见项目保留原有 React 事件处理。
+
+```tsx
+import { TruncateGroup } from '@re-dev/react-truncate'
+
+<TruncateGroup
+  lines={2}
+  gap={4}
+  ellipsis={({ hiddenCount }) => <button>还有 {hiddenCount} 项</button>}
+  onTruncate={({ visibleCount, hiddenCount }) => console.log(visibleCount, hiddenCount)}
+>
+  {tags.map(tag => <button key={tag.id} onClick={() => select(tag)}>{tag.label}</button>)}
+</TruncateGroup>
+```
+
+`lines` 默认限制为一行内容项，零或无效值表示不裁剪；`gap` 默认是 4 像素。`ellipsis` 支持节点或纯渲染函数，参数包括 `visibleCount`、`hiddenCount`、`totalCount` 和 `truncated`。默认提示是 `+N`；超出容器宽度的提示会被视觉裁剪。动态提示应保持紧凑、稳定的布局，函数不应产生副作用。
+
+`onTruncate` 在测量完成后及可见数量改变时调用。隐藏的项目会卸载；需要持久保存的数据应由父组件管理，并为项目提供稳定 key。行数指完整内容项的排列行数，不用于限制子组件内部的文本行数。
+
+组件监听容器宽度与字体加载。服务端初始输出全部子节点，浏览器测量后确定可见前缀。

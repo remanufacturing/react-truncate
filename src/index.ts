@@ -3,3 +3,4 @@
 export * from './Truncate'
 export * from './MiddleTruncate'
 export * from './ShowMore'
+export * from './TruncateGroup'

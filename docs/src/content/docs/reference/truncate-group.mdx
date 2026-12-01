@@ -1,0 +1,27 @@
+---
+title: TruncateGroup
+description: Keep complete interactive items within a limited number of rows.
+---
+
+`TruncateGroup` displays a prefix of its direct children. Each child is an indivisible item: a tag, avatar, button or another React component. Visible items retain their original React event handlers.
+
+```tsx
+import { TruncateGroup } from '@re-dev/react-truncate'
+
+<TruncateGroup
+  lines={2}
+  gap={4}
+  ellipsis={({ hiddenCount }) => <button>+{hiddenCount} more</button>}
+  onTruncate={({ visibleCount, hiddenCount, truncated }) => {
+    console.log({ visibleCount, hiddenCount, truncated })
+  }}
+>
+  {tags.map(tag => <button key={tag.id} onClick={() => select(tag)}>{tag.label}</button>)}
+</TruncateGroup>
+```
+
+`lines` limits item rows and defaults to `1`; zero or an invalid value disables truncation. `gap` sets the space after each item in pixels and defaults to `4`. `ellipsis` accepts a React node or a pure render function receiving `visibleCount`, `hiddenCount`, `totalCount`, and `truncated`; the default is `+N`. The callback should return a compact indicator with a stable layout, without side effects. An indicator wider than the container is visually clipped.
+
+`onTruncate` receives the same result after measurement settles and when visible counts change. It is not called during intermediate measurement. Item positions may be measured several times before paint. Items outside the visible prefix are unmounted; keep persistent item data in the parent and provide stable keys.
+
+The component observes its container width and font loading. It needs browser layout to choose a prefix. Server rendering initially includes all children. The group controls rows of complete items, not text lines inside a multiline child.
