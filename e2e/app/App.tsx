@@ -7,6 +7,12 @@ const SHOW_MORE_TEXT =
   'ShowMore should reveal the hidden text after interaction and allow collapsing again without leaving the browser page.'
 const ZH_SHOW_MORE_TEXT =
   '显示更多组件在中文内容下也应该能正确展开和收起，并且不应该因为没有空格分词而出现异常的裁剪结果。为了稳定触发折叠状态，这里补充一段更长的中文文本。'
+const MIXED_TEXT =
+  'Lorem Ipsum 是一种常用的虚拟文字。在进行 Design 或 Development 时，我们需要一些 Placeholder 内容。自 16 世纪以来，Lorem Ipsum 一直是出版行业的标准 Dummy Text。它不仅在 Typography 方面表现出色，而且在 Digital 时代依然能够保持其独特的 Layout 魅力。当我们点击 Preview 按钮时，这些文字能让整个 Interface 看起来更加真实，而不至于让页面显得 Empty。'
+const WRAPPING_CASES = [
+  { id: 'mixed', text: MIXED_TEXT },
+  { id: 'chinese-default', text: ZH_SHOW_MORE_TEXT },
+]
 const FILE_NAME = 'Quarterly-operating-report-final-reviewed-version-2026.pdf'
 const ZH_FILE_NAME = '客户合同归档最终审核版本-2026.pdf'
 const RESIZE_TEXT =
@@ -113,7 +119,37 @@ export const App: React.FC = () => {
         lineHeight: 1.5,
       }}
     >
-      <h1>react-truncate e2e harness</h1>
+      <h1>Issue #45 — 中英文混排换行</h1>
+      <p>每组先显示修复后的折叠效果，再显示浏览器原生全文换行，方便对照。可点击 Expand / Collapse 展开和收起。</p>
+      <h2>指定宽度：120px，最多 3 行</h2>
+      <div data-testid="native-explicit-width" style={{ width: 400 }}>
+        <Truncate lines={3} width={120}>
+          {MIXED_TEXT}
+        </Truncate>
+      </div>
+      <div data-testid="native-explicit-reference" style={{ width: 120 }}>
+        {MIXED_TEXT}
+      </div>
+      <h2>短文本与手动换行</h2>
+      <div data-testid="native-short" style={{ width: 240 }}>
+        <ShowMore lines={3}>
+          <strong>你好 Hello</strong>
+          <br />
+          世界 World
+        </ShowMore>
+      </div>
+      {WRAPPING_CASES.map(({ id, text }) => (
+        <section key={id} style={sectionStyle}>
+          <h2>{id}</h2>
+          <p>修复后：最多 3 行</p>
+          <div data-testid={`${id}-actual`} style={{ width: resizeWidth }}>
+            <ShowMore lines={3}>{text}</ShowMore>
+          </div>
+          <div data-testid={`${id}-native`} style={{ width: resizeWidth }}>
+            {text}
+          </div>
+        </section>
+      ))}
       <div data-testid="e2e-ready">{String(ready)}</div>
 
       <section style={sectionStyle}>
