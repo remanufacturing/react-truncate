@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { MiddleTruncate, ShowMore, Truncate } from '../../src'
+import { TruncateGroup, MiddleTruncate, ShowMore, Truncate } from '../../src'
 
 const LONG_TEXT =
   'This sentence keeps going so the component must clamp it safely. This extra copy ensures the browser truncates it in a narrow box.'
@@ -80,6 +80,8 @@ const boxStyle: React.CSSProperties = {
 }
 
 export const App: React.FC = () => {
+  const [groupClicks, setGroupClicks] = useState(0)
+  const [groupResult, setGroupResult] = useState('')
   const [ready, setReady] = useState(false)
   const [showMoreState, setShowMoreState] = useState<'collapsed' | 'expanded'>(
     'collapsed',
@@ -113,7 +115,51 @@ export const App: React.FC = () => {
         lineHeight: 1.5,
       }}
     >
-      <h1>react-truncate e2e harness</h1>
+      <h1>不可拆分内容组</h1>
+      <p>每个按钮完整显示；拖动容器宽度时，自动显示剩余数量。</p>
+      <div
+        data-testid="group-box"
+        style={{
+          width: 320,
+          resize: 'horizontal',
+          overflow: 'auto',
+          border: '1px solid #ccc',
+        }}
+      >
+        <TruncateGroup
+          lines={2}
+          ellipsis={({ hiddenCount }) => <button>还有 {hiddenCount} 项</button>}
+          onTruncate={({ visibleCount, hiddenCount }) =>
+            setGroupResult(`${visibleCount}/${hiddenCount}`)
+          }
+        >
+          {Array.from({ length: 12 }, (_, index) => (
+            <button
+              key={index}
+              onClick={() => setGroupClicks((value) => value + 1)}
+            >
+              标签项目 {index + 1}
+            </button>
+          ))}
+        </TruncateGroup>
+      </div>
+      <p data-testid="group-result">{groupResult}</p>
+      <p data-testid="group-clicks">{groupClicks}</p>
+      <div data-testid="group-oversized" style={{ width: 80 }}>
+        <TruncateGroup ellipsis="More items hidden">
+          <span style={{ display: 'inline-block', width: 500 }}>
+            Oversized item
+          </span>
+        </TruncateGroup>
+      </div>
+      <div data-testid="group-empty">
+        <TruncateGroup>{[]}</TruncateGroup>
+      </div>
+      <div data-testid="group-disabled" style={{ width: 80 }}>
+        <TruncateGroup lines={0}>
+          {['First item', 'Second item', 'Third item']}
+        </TruncateGroup>
+      </div>
       <div data-testid="e2e-ready">{String(ready)}</div>
 
       <section style={sectionStyle}>
