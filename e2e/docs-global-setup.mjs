@@ -49,7 +49,7 @@ export default async function globalSetup() {
 
   const child = spawn(
     'pnpm',
-    ['exec', 'astro', 'preview', '--host', '127.0.0.1', '--port', String(PORT)],
+    ['exec', 'serve', 'dist', '--listen', `tcp://127.0.0.1:${PORT}`],
     {
       cwd: docsRoot,
       detached: true,
