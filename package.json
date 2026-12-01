@@ -1,6 +1,6 @@
 {
   "name": "@re-dev/react-truncate",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Provides `Truncate`, `MiddleTruncate` and `ShowMore` React components for truncating multi-line spans and adding an ellipsis.",
   "author": "chengpeiquan <chengpeiquan@chengpeiquan.com>",
   "license": "MIT",
@@ -100,6 +100,7 @@
     "react-dom": "^19.1.1",
     "react-is": "^19.1.1",
     "sinon": "^21.0.0",
+    "tailwindcss": "^3.4.17",
     "tsup": "^8.5.0",
     "tsx": "^4.20.4",
     "typescript": "^5.9.2",
