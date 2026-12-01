@@ -113,7 +113,24 @@ export const App: React.FC = () => {
         lineHeight: 1.5,
       }}
     >
-      <h1>react-truncate e2e harness</h1>
+      <h1>完整单词裁剪</h1>
+      <p>两组使用同一段文本：默认允许截断单词，word 模式保留完整单词。</p>
+      {(['character', 'word'] as const).map((truncateAt) => (
+        <section key={truncateAt}>
+          <h2>{truncateAt}</h2>
+          <div data-testid={`word-${truncateAt}`} style={{ width: 180 }}>
+            <ShowMore lines={2} truncateAt={truncateAt}>
+              {LONG_TEXT}
+            </ShowMore>
+          </div>
+          <div data-testid={`word-markup-${truncateAt}`} style={{ width: 180 }}>
+            <Truncate lines={2} truncateAt={truncateAt} preserveMarkup>
+              <strong>This sentence</strong> keeps going so the component must
+              clamp it safely and preserve complete words.
+            </Truncate>
+          </div>
+        </section>
+      ))}
       <div data-testid="e2e-ready">{String(ready)}</div>
 
       <section style={sectionStyle}>

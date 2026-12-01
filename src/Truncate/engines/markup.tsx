@@ -3,7 +3,11 @@ import {
   renderMarkupLines,
   renderMarkupPrefix,
 } from '../markup/render'
-import { createMarkupSnapshot } from '../markup/snapshot'
+import {
+  type MarkupSnapshotNode,
+  createMarkupSnapshot,
+} from '../markup/snapshot'
+import { wordBoundary } from '../shared/word-boundary'
 import type React from 'react'
 
 interface MarkupTruncationOptions {
@@ -16,6 +20,7 @@ interface MarkupTruncationOptions {
   rootNode: HTMLSpanElement | null
   separator: string
   trimWhitespace: boolean
+  truncateAt?: 'character' | 'word'
 }
 
 interface MarkupTruncationResult {
@@ -245,6 +250,7 @@ export const getMarkupTruncation = ({
   rootNode,
   separator,
   trimWhitespace,
+  truncateAt = 'character',
 }: MarkupTruncationOptions): MarkupTruncationResult => {
   if (!node) {
     return {
@@ -315,12 +321,25 @@ export const getMarkupTruncation = ({
       }
     }
 
+    const textOf = (nodes: MarkupSnapshotNode[]): string =>
+      nodes
+        .map((entry): string =>
+          entry.type === 'text'
+            ? entry.text
+            : entry.type === 'line-break'
+              ? '\n'
+              : textOf(entry.children),
+        )
+        .join('')
+    const fullText = textOf(snapshot)
     let low = 0
     let high = totalLength
     let bestLength = 0
 
     while (low <= high) {
       const mid = Math.floor((low + high) / 2)
+      const candidateLength =
+        truncateAt === 'word' ? wordBoundary(fullText, mid) : mid
       const candidateHeight = getMeasuredHeight(
         measureRoot,
         createCandidateFragment({
@@ -328,12 +347,12 @@ export const getMarkupTruncation = ({
           node,
           separator,
           trimWhitespace,
-          visibleLength: mid,
+          visibleLength: candidateLength,
         }),
       )
 
       if (candidateHeight <= maxAllowedHeight) {
-        bestLength = mid
+        bestLength = candidateLength
         low = mid + 1
       } else {
         high = mid - 1
