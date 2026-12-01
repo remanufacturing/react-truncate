@@ -10,6 +10,7 @@ import { flushSync } from 'react-dom'
 import { getBrowserTextTruncation } from './engines/browser-text'
 import { getMarkupTruncation } from './engines/markup'
 import { getPlainTextTruncation } from './engines/plain-text'
+import { createTextMeasurer, getContentWidth } from './shared/measurement'
 import { renderLine } from './shared/utils'
 import { type TruncateProps } from './types'
 
@@ -35,6 +36,7 @@ export const Truncate: React.FC<TruncateProps> = ({
   const [renderTextRef, setRenderTextRef] = useState<
     (string | React.JSX.Element)[] | React.ReactNode
   >()
+  const [fontRevision, setFontRevision] = useState(0)
   const [targetWidth, setTargetWidth] = useState<number>(0)
   const animationFrame = useRef(0)
   const widthFrame = useRef(0)
@@ -55,8 +57,7 @@ export const Truncate: React.FC<TruncateProps> = ({
     }
 
     const newTargetWidth =
-      width ||
-      Math.floor(targetRef.current.parentElement.getBoundingClientRect().width)
+      width || getContentWidth(targetRef.current.parentElement)
 
     if (!newTargetWidth) {
       // ResizeObserver will retry when a hidden container becomes measurable.
@@ -86,7 +87,11 @@ export const Truncate: React.FC<TruncateProps> = ({
 
   useBrowserLayoutEffect(() => {
     const canvas = document.createElement('canvas')
-    setCanvasContext(canvas.getContext('2d'))
+    try {
+      setCanvasContext(canvas.getContext('2d'))
+    } catch {
+      setCanvasContext(null)
+    }
   }, [])
 
   useBrowserLayoutEffect(() => {
@@ -129,10 +134,20 @@ export const Truncate: React.FC<TruncateProps> = ({
     [onTruncate],
   )
 
-  const measureWidth = useCallback(
-    (textVal: string) => canvasContext?.measureText(textVal).width || 0,
-    [canvasContext],
-  )
+  useEffect(() => {
+    const fonts = document.fonts
+    if (!fonts) return
+    let active = true
+    const refresh = () => {
+      if (active) setFontRevision((revision) => revision + 1)
+    }
+    fonts.ready.then(refresh)
+    fonts.addEventListener('loadingdone', refresh)
+    return () => {
+      active = false
+      fonts.removeEventListener('loadingdone', refresh)
+    }
+  }, [])
 
   const defaultLines = useMemo(() => {
     if (!Number.isSafeInteger(initialLines) || initialLines < 0) return 0
@@ -163,38 +178,39 @@ export const Truncate: React.FC<TruncateProps> = ({
       return
     }
 
-    const plainTextResult = getPlainTextTruncation({
-      ellipsis,
-      ellipsisRef: ellipsisRef.current,
-      end,
-      lines,
-      measureWidth,
-      middleTruncate,
-      separator,
-      targetWidth,
-      textRef: textRef.current,
-      trimWhitespace,
-    })
-
-    if (preserveMarkup && !middleTruncate) {
-      const markupResult = getMarkupTruncation({
-        fallbackDidTruncate: plainTextResult.didTruncate,
-        fallbackVisibleTextLines: plainTextResult.visibleTextLines,
+    const measurer = createTextMeasurer(targetRef.current!, canvasContext)
+    try {
+      const plainTextResult = getPlainTextTruncation({
         ellipsis,
-        ellipsisNode: ellipsisRef.current,
+        ellipsisRef: ellipsisRef.current,
+        end,
         lines,
-        node: textRef.current,
-        rootNode: targetRef.current,
+        measureWidth: measurer.measure,
+        middleTruncate,
         separator,
+        targetWidth,
+        textRef: textRef.current,
         trimWhitespace,
       })
 
-      setRenderTextRef(
-        markupResult.didTruncate ? markupResult.result : children,
-      )
-      truncate(markupResult.didTruncate)
-      return
-    }
+      if (preserveMarkup && !middleTruncate) {
+        const markupResult = getMarkupTruncation({
+          fallbackDidTruncate: plainTextResult.didTruncate,
+          fallbackVisibleTextLines: plainTextResult.visibleTextLines,
+          ellipsis,
+          ellipsisNode: ellipsisRef.current,
+          lines,
+          node: textRef.current,
+          rootNode: targetRef.current,
+          separator,
+          trimWhitespace,
+          width: targetWidth,
+        })
+
+        setRenderTextRef(markupResult.didTruncate ? markupResult.result : children)
+        truncate(markupResult.didTruncate)
+        return
+      }
 
     if (!middleTruncate && targetRef.current) {
       const browserResult = getBrowserTextTruncation({
@@ -218,12 +234,18 @@ export const Truncate: React.FC<TruncateProps> = ({
 
     setRenderTextRef(plainTextResult.resultLines.map(renderLine))
     truncate(plainTextResult.didTruncate)
+    } finally {
+      measurer.dispose()
+    }
   }, [
     children,
     ellipsis,
     end,
     lines,
-    measureWidth,
+    canvasContext,
+    fontRevision,
+    spanProps.className,
+    spanProps.style,
     middleTruncate,
     preserveMarkup,
     separator,
@@ -231,13 +253,19 @@ export const Truncate: React.FC<TruncateProps> = ({
     trimWhitespace,
     truncate,
     width,
-    spanProps.className,
-    spanProps.style,
   ])
 
   return (
     <span {...spanProps} ref={targetRef} data-testid="truncate-root">
-      <span>{renderTextRef}</span>
+      <span
+        style={
+          width > 0
+            ? { display: 'inline-block', width, verticalAlign: 'top' }
+            : undefined
+        }
+      >
+        {renderTextRef}
+      </span>
       <span ref={textRef}>{children}</span>
       <span
         ref={ellipsisRef}
