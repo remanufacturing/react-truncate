@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { getBrowserTextTruncation } from './engines/browser-text'
 import { getMarkupTruncation } from './engines/markup'
 import { getPlainTextTruncation } from './engines/plain-text'
 import { renderLine } from './shared/utils'
@@ -160,6 +161,26 @@ export const Truncate: React.FC<TruncateProps> = ({
       return
     }
 
+    if (!middleTruncate && targetRef.current) {
+      const browserResult = getBrowserTextTruncation({
+        ellipsis,
+        ellipsisNode: ellipsisRef.current,
+        fallback: plainTextResult,
+        lines,
+        node: textRef.current,
+        rootNode: targetRef.current,
+        separator,
+        trimWhitespace,
+        width,
+      })
+
+      if (browserResult) {
+        setRenderTextRef(browserResult.result)
+        truncate(browserResult.didTruncate)
+        return
+      }
+    }
+
     setRenderTextRef(plainTextResult.resultLines.map(renderLine))
     truncate(plainTextResult.didTruncate)
   }, [
@@ -174,6 +195,9 @@ export const Truncate: React.FC<TruncateProps> = ({
     targetWidth,
     trimWhitespace,
     truncate,
+    width,
+    spanProps.className,
+    spanProps.style,
   ])
 
   return (
