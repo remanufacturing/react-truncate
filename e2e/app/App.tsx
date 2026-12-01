@@ -113,7 +113,54 @@ export const App: React.FC = () => {
         lineHeight: 1.5,
       }}
     >
-      <h1>react-truncate e2e harness</h1>
+      <h1>字体、样式与宽度测量修复</h1>
+      <p>以下各组限制为 2 行。字体加载按钮用于验证容器宽度不变时的重算。</p>
+      <button
+        onClick={async () => {
+          const font = new FontFace(
+            'LateAudit',
+            'local("Arial"), local("Liberation Sans")',
+            { sizeAdjust: '160%' },
+          )
+          document.fonts.add(font)
+          await document.fonts.load('16px LateAudit')
+        }}
+      >
+        加载较宽字体
+      </button>
+      {['normal', 'uppercase', 'padding', 'font', 'explicit'].map((id) => (
+        <section key={id}>
+          <h2>{id}</h2>
+          <div
+            data-testid={`measure-${id}`}
+            style={{
+              width: 220,
+              boxSizing: 'border-box',
+              padding: id === 'padding' ? '16px' : 0,
+              border: id === 'padding' ? '3px solid #aaa' : undefined,
+              font: '16px Arial',
+              lineHeight: '24px',
+              fontFamily: id === 'font' ? 'LateAudit, Arial' : 'Arial',
+              textTransform: id === 'uppercase' ? 'uppercase' : undefined,
+            }}
+          >
+            <Truncate lines={2} width={id === 'explicit' ? 120 : 0}>
+              {LONG_TEXT.repeat(3)}
+            </Truncate>
+          </div>
+        </section>
+      ))}
+      <div
+        data-testid="measure-middle"
+        style={{
+          width: 160,
+          font: '16px Arial',
+          textTransform: 'uppercase',
+          lineHeight: '24px',
+        }}
+      >
+        <MiddleTruncate end={4}>{FILE_NAME}</MiddleTruncate>
+      </div>
       <div data-testid="e2e-ready">{String(ready)}</div>
 
       <section style={sectionStyle}>
