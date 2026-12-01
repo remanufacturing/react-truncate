@@ -93,10 +93,6 @@ export const App: React.FC = () => {
     setReady(true)
   }, [])
 
-  useEffect(() => {
-    window.dispatchEvent(new Event('resize'))
-  }, [resizeWidth])
-
   const resizeStyle = useMemo<React.CSSProperties>(
     () => ({ width: `${resizeWidth}px` }),
     [resizeWidth],
@@ -114,6 +110,12 @@ export const App: React.FC = () => {
       }}
     >
       <h1>react-truncate e2e harness</h1>
+      <div
+        data-testid="container-only-resize"
+        style={{ width: 360, lineHeight: '24px' }}
+      >
+        <ShowMore lines={3}>{LONG_TEXT.repeat(4)}</ShowMore>
+      </div>
       <div data-testid="e2e-ready">{String(ready)}</div>
 
       <section style={sectionStyle}>

@@ -1,8 +1,20 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
+import { flushSync } from 'react-dom'
 import { getMarkupTruncation } from './engines/markup'
 import { getPlainTextTruncation } from './engines/plain-text'
 import { renderLine } from './shared/utils'
 import { type TruncateProps } from './types'
+
+// Layout work must finish before paint; useEffect keeps server rendering safe.
+const useBrowserLayoutEffect =
+  typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 export const Truncate: React.FC<TruncateProps> = ({
   children,
@@ -23,13 +35,14 @@ export const Truncate: React.FC<TruncateProps> = ({
     (string | React.JSX.Element)[] | React.ReactNode
   >()
   const [targetWidth, setTargetWidth] = useState<number>(0)
-  const [animationFrame, setAnimationFrame] = useState<number>(0)
+  const animationFrame = useRef(0)
+  const widthFrame = useRef(0)
 
   const targetRef = useRef<HTMLSpanElement>(null)
   const textRef = useRef<HTMLSpanElement>(null)
   const ellipsisRef = useRef<HTMLSpanElement>(null)
 
-  useEffect(() => {
+  useBrowserLayoutEffect(() => {
     if (textRef && textRef.current && textRef.current.parentNode) {
       textRef.current.parentNode.removeChild(textRef.current)
     }
@@ -45,7 +58,12 @@ export const Truncate: React.FC<TruncateProps> = ({
       Math.floor(targetRef.current.parentElement.getBoundingClientRect().width)
 
     if (!newTargetWidth) {
-      return window.requestAnimationFrame(() => calcTWidth())
+      // ResizeObserver will retry when a hidden container becomes measurable.
+      if (typeof ResizeObserver === 'undefined') {
+        window.cancelAnimationFrame(widthFrame.current)
+        widthFrame.current = window.requestAnimationFrame(() => calcTWidth())
+      }
+      return
     }
 
     const style = window.getComputedStyle(targetRef.current)
@@ -65,29 +83,46 @@ export const Truncate: React.FC<TruncateProps> = ({
     setTargetWidth(newTargetWidth)
   }, [canvasContext, width])
 
-  useEffect(() => {
+  useBrowserLayoutEffect(() => {
     const canvas = document.createElement('canvas')
     setCanvasContext(canvas.getContext('2d'))
   }, [])
 
-  useEffect(() => {
+  useBrowserLayoutEffect(() => {
     calcTWidth()
+    const parent = targetRef.current?.parentElement
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(() => {
+            // Deliver both measurement and truncation in this pre-paint cycle.
+            // Deferring React's update would show old lines at the new width.
+            flushSync(() => calcTWidth())
+          })
+    if (parent) observer?.observe(parent)
     window.addEventListener('resize', calcTWidth)
 
     return () => {
+      observer?.disconnect()
       window.removeEventListener('resize', calcTWidth)
-      window.cancelAnimationFrame(animationFrame)
+      window.cancelAnimationFrame(widthFrame.current)
     }
-  }, [calcTWidth, animationFrame])
+  }, [calcTWidth])
+
+  useEffect(
+    () => () => {
+      window.cancelAnimationFrame(animationFrame.current)
+    },
+    [],
+  )
 
   const truncate = useCallback(
     (didTruncate: boolean) => {
       if (typeof onTruncate === 'function') {
-        setAnimationFrame(
-          window.requestAnimationFrame(() => {
-            onTruncate(didTruncate)
-          }),
-        )
+        window.cancelAnimationFrame(animationFrame.current)
+        animationFrame.current = window.requestAnimationFrame(() => {
+          onTruncate(didTruncate)
+        })
       }
     },
     [onTruncate],
@@ -114,7 +149,7 @@ export const Truncate: React.FC<TruncateProps> = ({
     return val > 0 ? -val : val
   }, [initialEnd])
 
-  useEffect(() => {
+  useBrowserLayoutEffect(() => {
     const mounted = !!(targetRef.current && targetWidth)
 
     if (typeof window === 'undefined' || !mounted) {

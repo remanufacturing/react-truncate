@@ -139,3 +139,39 @@ test('style-aware preserveMarkup should not add an extra collapsed line', async 
 
   expect(markupHeight).toBe(plainHeight)
 })
+
+test('observes container width and hidden-to-visible changes without window resize', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const container = page.getByTestId('container-only-resize')
+  const content = container
+    .locator('[data-testid="truncate-root"] > span')
+    .first()
+  await expect(container.getByRole('link', { name: 'Expand' })).toBeVisible()
+  const wideText = await content.innerText()
+  await container.evaluate((node) => {
+    node.style.width = '160px'
+  })
+  await expect.poll(() => content.innerText()).not.toBe(wideText)
+  await expect
+    .poll(() =>
+      container.evaluate((node) => node.getBoundingClientRect().height),
+    )
+    .toBe(72)
+
+  await container.evaluate((node) => {
+    node.style.display = 'none'
+    node.style.width = '360px'
+  })
+  await expect(container).toBeHidden()
+  await container.evaluate((node) => {
+    node.style.display = 'block'
+  })
+  await expect.poll(() => content.innerText()).toBe(wideText)
+  await container.getByRole('link', { name: 'Expand' }).click()
+  await container.evaluate((node) => {
+    node.style.width = '160px'
+  })
+  await expect(container.getByRole('link', { name: 'Collapse' })).toBeVisible()
+})

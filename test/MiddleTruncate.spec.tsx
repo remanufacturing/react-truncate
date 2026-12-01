@@ -1,4 +1,4 @@
-import { render, waitFor } from '@testing-library/react'
+import { act, render, waitFor } from '@testing-library/react'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import ReactIs from 'react-is'
@@ -153,7 +153,9 @@ describe('<MiddleTruncate />', () => {
 
           const numCalled = handleTruncate.callCount
 
-          window.dispatchEvent(new Event('resize'))
+          act(() => {
+            window.dispatchEvent(new Event('resize'))
+          })
 
           await waitFor(() => {
             expect(handleTruncate.callCount).toBe(numCalled + 1)

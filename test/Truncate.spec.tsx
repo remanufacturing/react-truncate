@@ -465,7 +465,9 @@ describe('<Truncate />', () => {
 
         const numCalled = handleTruncate.callCount
 
-        window.dispatchEvent(new Event('resize'))
+        act(() => {
+          window.dispatchEvent(new Event('resize'))
+        })
 
         await waitFor(() => {
           expect(handleTruncate.callCount).toBe(numCalled + 1)
