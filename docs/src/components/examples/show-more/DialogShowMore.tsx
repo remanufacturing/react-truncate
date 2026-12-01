@@ -22,22 +22,21 @@ const ExpandButton: React.FC<{
   }, [isZh])
 
   return (
-    <DialogTrigger asChild>
-      <span>
-        <span>…</span>
-
+    <>
+      <span>…</span>
+      <DialogTrigger asChild>
         <Button
-          className="ml-2 cursor-pointer"
+          className="ml-2 size-6 align-middle"
           variant="outline"
-          size="icon-sm"
+          size="icon"
           data-testid={testId}
           aria-label={label}
           title={label}
         >
-          <Expand className="size-4" />
+          <Expand className="size-3.5" />
         </Button>
-      </span>
-    </DialogTrigger>
+      </DialogTrigger>
+    </>
   )
 }
 

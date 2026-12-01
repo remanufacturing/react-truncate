@@ -3,6 +3,7 @@ import {
   type ShowMoreRef,
   type ShowMoreToggleLinesFn,
 } from '@re-dev/react-truncate'
+import { Button } from 'blackwork'
 import React, { useMemo, useRef, useState } from 'react'
 import {
   InlineChineseRichText,
@@ -31,9 +32,14 @@ const CustomButton: React.FC<{
   }, [isZh, type])
 
   return (
-    <button className="ml-2 cursor-pointer text-xs" onClick={onClick}>
+    <Button
+      variant="outline"
+      size="sm"
+      className="ml-1 h-6 px-2 align-middle text-sm"
+      onClick={onClick}
+    >
       {label}
-    </button>
+    </Button>
   )
 }
 
@@ -64,9 +70,8 @@ export const ControllableShowMore: React.FC<{
         lang={lang}
         labelKey="example.width"
         value={width}
-        min="50"
-        max="100"
-        defaultValue={DEFAULT_WIDTH_VALUE}
+        min={50}
+        max={100}
         onChange={(v) => setWidth(v)}
         data-testid={`${testIdPrefix}-width`}
       />
@@ -75,9 +80,8 @@ export const ControllableShowMore: React.FC<{
         lang={lang}
         labelKey="example.lines"
         value={lines}
-        min="1"
-        max="10"
-        defaultValue={DEFAULT_LINES_VALUE}
+        min={1}
+        max={10}
         onChange={(v) => setLines(v)}
         percentable={false}
         data-testid={`${testIdPrefix}-lines`}
@@ -116,7 +120,6 @@ export const ControllableShowMore: React.FC<{
           ref={ref}
           data-testid={`${testIdPrefix}-content`}
           lines={lines}
-          separator={isZh ? '' : ' '}
           preserveMarkup={preserveMarkup}
           more={
             custom ? (

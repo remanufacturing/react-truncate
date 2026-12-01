@@ -1,5 +1,7 @@
+'use client'
+
 import clsx from 'clsx'
-import React, { useMemo } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import pkg from '../../../package.json'
 import type { Languages } from '@/i18n'
 
@@ -34,7 +36,10 @@ const options = [
 
 export const StatisticalData: React.FC = () => {
   return (
-    <div className="flex items-center gap-2">
+    <div
+      data-testid="package-badges"
+      className="not-prose my-4 flex flex-wrap items-center gap-2"
+    >
       {options.map((i) => {
         return (
           <a
@@ -44,7 +49,7 @@ export const StatisticalData: React.FC = () => {
             target="__blank"
             rel="sponsored nofollow noopener noreferrer"
           >
-            <img alt={i.title} src={i.image} />
+            <img className="m-0 block h-5" alt={i.title} src={i.image} />
           </a>
         )
       })}
@@ -61,8 +66,6 @@ const getContributors = async (cols = 10) => {
   }
 }
 
-const contributorsData = await getContributors()
-
 interface ContributorInfo {
   homepage: string
   username: string
@@ -72,6 +75,16 @@ interface ContributorInfo {
 export const Contributors: React.FC<{
   lang: Languages
 }> = ({ lang }) => {
+  const [contributorsData, setContributorsData] = useState('')
+  useEffect(() => {
+    let active = true
+    getContributors().then((data) => {
+      if (active) setContributorsData(data)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
   const getItems = () => {
     if (typeof window === 'undefined') return []
 
@@ -93,7 +106,7 @@ export const Contributors: React.FC<{
 
   const items = useMemo(() => {
     return getItems()
-  }, [])
+  }, [contributorsData])
 
   const emptyTips = useMemo(() => {
     return lang === 'zh' ? '加载中...' : 'Loading…'
