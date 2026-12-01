@@ -5,6 +5,7 @@ import {
   innerText,
   trimRight,
 } from '../shared/utils'
+import { wordBoundary } from '../shared/word-boundary'
 
 export interface PlainTextTruncationOptions {
   ellipsis: React.ReactNode
@@ -17,6 +18,7 @@ export interface PlainTextTruncationOptions {
   targetWidth: number
   textRef: HTMLSpanElement | null
   trimWhitespace: boolean
+  truncateAt?: 'character' | 'word'
 }
 
 export interface PlainTextTruncationResult {
@@ -37,6 +39,7 @@ export const getPlainTextTruncation = ({
   targetWidth,
   textRef,
   trimWhitespace,
+  truncateAt = 'character',
 }: PlainTextTruncationOptions): PlainTextTruncationResult => {
   const resultLines: Array<string | React.JSX.Element> = []
   const visibleTextLines: string[] = []
@@ -86,7 +89,11 @@ export const getPlainTextTruncation = ({
         }
       }
 
-      let lastLineText = textRest.slice(0, lower)
+      const endIndex =
+        truncateAt === 'word' && !middleTruncate
+          ? wordBoundary(textRest, lower)
+          : lower
+      let lastLineText = textRest.slice(0, endIndex)
 
       if (trimWhitespace) {
         lastLineText = trimRight(lastLineText)

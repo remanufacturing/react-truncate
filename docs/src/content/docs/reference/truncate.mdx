@@ -125,11 +125,8 @@ export interface TruncateProps extends DetailedHTMLProps {
    * By default, text is assumed to use whitespace as a word segmentation
    * convention (e.g. English),
    *
-   * However, it may not be suitable for all languages. Different languages can
-   * specify other symbols according to usage habits.
-   *
-   * For example, when it comes to Chinese content, you can pass in an empty
-   * string to get better calculation results.
+   * The default automatically follows native CJK wrapping. Supply a custom
+   * separator only when the application requires specific segmentation rules.
    *
    * @since V0.2.0
    * @default ' '
@@ -180,3 +177,13 @@ export interface TruncateProps extends DetailedHTMLProps {
   onTruncate?: (didTruncate: boolean) => void
 }
 ```
+
+## Preserve complete words
+
+Set `truncateAt="word"` to keep complete whitespace-delimited words on the last visible line. This also works through `ShowMore` and with `preserveMarkup`.
+
+```tsx
+<Truncate lines={2} truncateAt="word">{text}</Truncate>
+```
+
+The default, `"character"`, preserves existing behavior. Ordinary spaces, tabs and line breaks separate words; a non-breaking space keeps its phrase together. A word that cannot fit is omitted completely, so an oversized first word can leave only the ellipsis. Languages without whitespace word boundaries should use the default mode. Middle truncation ignores this option.

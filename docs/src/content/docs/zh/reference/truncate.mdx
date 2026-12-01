@@ -120,7 +120,7 @@ export interface TruncateProps extends DetailedHTMLProps {
    *
    * 默认情况下，假定文本使用空格作为分词约定（例如英语），
    *
-   * 但是不一定适合全部语言，不同的语言可以根据用语习惯指定其他符号， 例如中文内容时，可传入空字符串，从而得到更好的计算结果。
+   * 默认自动遵循 CJK 原生换行，仅在业务需要特定分词规则时设置自定义分隔符。
    *
    * @since V0.2.0
    * @default ' '
@@ -167,3 +167,13 @@ export interface TruncateProps extends DetailedHTMLProps {
   onTruncate?: (didTruncate: boolean) => void
 }
 ```
+
+## 保留完整单词
+
+设置 `truncateAt="word"`，可以在最后一个可见行保留完整的单词。`ShowMore` 和 `preserveMarkup` 同样支持此选项。
+
+```tsx
+<Truncate lines={2} truncateAt="word">{text}</Truncate>
+```
+
+默认值 `"character"` 保持现有行为。普通空格、制表符和换行符用于分词，不换行空格会将短语保持为整体。放不下的单词会整体省略，因此首个单词过长时可能只显示省略号。没有空白分词边界的语言应使用默认模式。中间裁剪会忽略此选项。
