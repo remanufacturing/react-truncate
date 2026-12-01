@@ -43,9 +43,17 @@ export interface TruncateProps extends DetailedHTMLProps {
   trimWhitespace?: boolean
 
   /**
-   * Preserve complete whitespace-delimited words on the last line. Defaults to
-   * character truncation. Ignored for middle truncation. An oversized first
-   * word produces only the ellipsis in word mode.
+   * Controls how truncation cuts the last visible line
+   *
+   * - `'character'`: Truncate at character boundaries to keep as much text as
+   *   possible
+   * - `'word'`: Keep complete whitespace-delimited words on the last line. If the
+   *   first word itself cannot fit, only the ellipsis is shown.
+   *
+   * Option conflict considerations: Ignored when the `middle` option is enabled
+   *
+   * @since V0.7.0
+   * @default 'character'
    */
   truncateAt?: 'character' | 'word'
 
@@ -62,13 +70,12 @@ export interface TruncateProps extends DetailedHTMLProps {
   /**
    * The separator for word segmentation
    *
-   * By default, text is assumed to use whitespace as a word segmentation
-   * convention (e.g. English),
-   *
-   * The default automatically follows native CJK wrapping. Supply a custom
-   * separator only when the application requires specific segmentation rules.
+   * By default, text uses whitespace as a word separator (e.g. English) and
+   * automatically follows native CJK wrapping. You only need to pass a custom
+   * separator if you have specific segmentation rules.
    *
    * @since V0.2.0
+   * @since V0.7.0 automatically follows native CJK wrapping by default
    * @default ' '
    */
   separator?: string

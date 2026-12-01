@@ -7,19 +7,72 @@ import React, {
 } from 'react'
 import { flushSync } from 'react-dom'
 
+/**
+ * Measurement result passed to `ellipsis` render functions and `onTruncate`
+ *
+ * @since V0.7.0
+ */
 export interface TruncateGroupResult {
+  /**
+   * Number of direct children currently rendered
+   */
   visibleCount: number
+
+  /**
+   * Number of direct children hidden due to overflow
+   */
   hiddenCount: number
+
+  /**
+   * Total number of direct children
+   */
   totalCount: number
+
+  /**
+   * Whether any direct children were hidden
+   */
   truncated: boolean
 }
+
+/**
+ * Props for the `<TruncateGroup />` component
+ *
+ * @since V0.7.0
+ */
 export interface TruncateGroupProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
+  /**
+   * Direct child elements to lay out as indivisible items (e.g. tags, avatars,
+   * buttons)
+   */
   children: React.ReactNode
+
+  /**
+   * Maximum number of item rows to display before truncating
+   *
+   * Zero or invalid values disable truncation.
+   *
+   * @default 1
+   */
   lines?: number
+
+  /**
+   * Overflow indicator shown after the visible items when truncated
+   *
+   * Accepts a React node or a render function receiving the current counts.
+   *
+   * @default '+${hiddenCount}'
+   */
   ellipsis?:
     | React.ReactNode
     | ((result: TruncateGroupResult) => React.ReactNode)
+
+  /**
+   * Callback fired after measurement settles and whenever the visible count
+   * changes
+   *
+   * @param result - Current visible and hidden item counts
+   */
   onTruncate?: (result: TruncateGroupResult) => void
 }
 const useBrowserLayoutEffect =
@@ -35,7 +88,11 @@ const resultFor = (
 })
 
 /**
- * Each direct child is indivisible and retains its original React handlers.
+ * Displays as many complete direct children as fit within `lines` rows, and
+ * renders an overflow indicator for the remaining items. Each direct child is
+ * kept indivisible and retains its original React event handlers.
+ *
+ * @since V0.7.0
  */
 export const TruncateGroup: React.FC<TruncateGroupProps> = ({
   children,
