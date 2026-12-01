@@ -9,6 +9,10 @@ lib
 
 # generated types
 .astro
+.next
+.blackwork
+next-env.d.ts
+*.tsbuildinfo
 
 # dependencies
 node_modules

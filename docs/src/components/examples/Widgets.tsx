@@ -1,6 +1,7 @@
-import clsx from 'clsx'
-import React, { useMemo } from 'react'
+import { Slider, Switch } from 'blackwork'
+import React, { useId } from 'react'
 import { type Languages, type TranslationKey, getTranslation } from '@/i18n'
+import { cn } from '@/utils'
 import {
   ChineseRichText,
   ChineseStringText,
@@ -18,24 +19,17 @@ export const DEFAULT_END_VALUE = 5
 
 const ExampleContainer = React.forwardRef<
   HTMLDivElement,
-  {
-    style?: React.CSSProperties
-    children: React.ReactNode
-  }
->(({ style, children, ...rests }, ref) => {
+  React.ComponentPropsWithoutRef<'div'>
+>(({ className, ...props }, ref) => {
   return (
     <div
       ref={ref}
-      className="my-6 box-border w-full bg-[var(--sl-color-gray-6)] p-3"
-      style={{
-        border:
-          '1px solid color-mix(in srgb, var(--sl-color-gray-5), transparent 25%)',
-        ...style,
-      }}
-      {...rests}
-    >
-      {children}
-    </div>
+      {...props}
+      className={cn(
+        'not-prose border-border bg-muted my-6 box-border w-full rounded-md border p-3 text-base leading-6 [&_a]:underline',
+        className,
+      )}
+    />
   )
 })
 
@@ -46,39 +40,31 @@ interface ExampleFormLabelProps {
   labelKey: TranslationKey
 }
 
-const ExampleFormLabel: React.FC<ExampleFormLabelProps> = ({
+function ExampleFormItem({
   lang,
   labelKey,
-}) => {
-  const titleCls = clsx(
-    'flex shrink-0',
-    lang === 'zh' ? 'w-[96px]' : 'w-[136px]',
+  labelId,
+  children,
+}: React.PropsWithChildren<ExampleFormLabelProps & { labelId: string }>) {
+  return (
+    <div
+      className="not-prose my-6 grid items-center gap-x-3 text-base leading-6"
+      style={{
+        gridTemplateColumns: `${lang === 'zh' ? '6rem' : '8.5rem'} minmax(0, 8rem) 4ch`,
+      }}
+    >
+      <span id={labelId}>{getTranslation(lang, labelKey)}</span>
+      {children}
+    </div>
   )
-  return <span className={titleCls}>{getTranslation(lang, labelKey)}</span>
 }
 
-const ExampleFormItem: React.FC<{
-  children: React.ReactNode
-}> = ({ children }) => {
-  return <div className="my-6 flex items-center gap-3">{children}</div>
-}
-
-const inputCls = 'w-100 max-w-3/4 cursor-pointer'
-
-type InputProps = React.DetailedHTMLProps<
-  React.InputHTMLAttributes<HTMLInputElement>,
-  HTMLInputElement
->
-
-type SharedItemProps = Omit<
-  InputProps,
-  'type' | 'className' | 'onChange' | 'lang'
-> &
-  ExampleFormLabelProps & {
-    'data-testid'?: string
-  }
+type SharedItemProps = ExampleFormLabelProps & { 'data-testid'?: string }
 
 interface FormRangeProps extends SharedItemProps {
+  min: number
+  max: number
+  value: number
   onChange: (v: number) => void
   percentable?: boolean
 }
@@ -89,25 +75,30 @@ const FormRange: React.FC<FormRangeProps> = ({
   value,
   onChange,
   percentable = true,
+  min,
+  max,
   ...rests
 }) => {
-  const label = useMemo(() => {
-    const suffix = percentable ? '%' : ''
-    return `${value}${suffix}`
-  }, [percentable, value])
+  const labelId = useId()
 
   return (
-    <ExampleFormItem>
-      <ExampleFormLabel lang={lang} labelKey={labelKey} />
-
-      <input
-        className={inputCls}
-        type="range"
-        onChange={(e) => onChange(+e.target.value)}
+    <ExampleFormItem lang={lang} labelKey={labelKey} labelId={labelId}>
+      <Slider
+        aria-labelledby={labelId}
+        thumbAlignment="edge"
+        min={min}
+        max={max}
+        value={value}
+        onValueChange={(next) => {
+          if (typeof next === 'number') onChange(next)
+        }}
         {...rests}
       />
 
-      <span>{label}</span>
+      <span className="whitespace-nowrap tabular-nums">
+        {value}
+        {percentable ? '%' : ''}
+      </span>
     </ExampleFormItem>
   )
 }
@@ -124,26 +115,17 @@ const FormSwitch: React.FC<FormSwitchProps> = ({
   onChange,
   ...rests
 }) => {
-  const switchTestId = rests['data-testid'] as string | undefined
+  const labelId = useId()
 
   return (
-    <ExampleFormItem>
-      <ExampleFormLabel lang={lang} labelKey={labelKey} />
-
-      <label className="switch" data-testid={switchTestId}>
-        <input
-          type="checkbox"
-          checked={checked}
-          onChange={(e) => onChange(e.target.checked)}
-          {...rests}
-          data-testid={
-            typeof switchTestId === 'string'
-              ? `${switchTestId}-input`
-              : undefined
-          }
-        />
-        <span className="slider round"></span>
-      </label>
+    <ExampleFormItem lang={lang} labelKey={labelKey} labelId={labelId}>
+      <Switch
+        className="relative h-5 w-9 after:absolute after:-inset-y-1 after:inset-x-0 [&>[data-slot=switch-thumb][data-checked]]:translate-x-4 [&>[data-slot=switch-thumb]]:size-4"
+        aria-labelledby={labelId}
+        checked={checked}
+        onCheckedChange={onChange}
+        {...rests}
+      />
     </ExampleFormItem>
   )
 }

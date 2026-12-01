@@ -1,3 +1,5 @@
+'use client'
+
 export * from './BasicShowMore'
 export * from './ControllableShowMore'
 export * from './CustomButtonShowMore'

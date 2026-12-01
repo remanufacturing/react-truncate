@@ -200,8 +200,28 @@ export const InlineRichText: React.FC = () => (
   </>
 )
 
-export const ShorterStringText: React.FC = () => (
-  <>
+type InlineActionProps = { action?: React.ReactNode }
+
+function InlineEnding({
+  children,
+  action,
+}: InlineActionProps & { children: string }) {
+  if (!action) return children
+  const ending =
+    children.match(/(?:[a-zA-Z]+|\p{Script=Han})[.!?。！？]?$/u)?.[0] ?? ''
+  return (
+    <>
+      {children.slice(0, children.length - ending.length)}
+      <span className="whitespace-nowrap">
+        {ending}
+        {action}
+      </span>
+    </>
+  )
+}
+
+export const ShorterStringText: React.FC<InlineActionProps> = ({ action }) => (
+  <InlineEnding action={action}>
     Lorem ipsum dolor sit amet, consectetur yahoo.com adipiscing elit, sed do
     eiusmod tempor incididunt ut labore et dolore magna amet, consectetur
     adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna
@@ -211,7 +231,7 @@ export const ShorterStringText: React.FC = () => (
     aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris
     nisi ut aliquip ex Lorem ipsum dolor sit amet, consectetur adipiscing elit,
     sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-  </>
+  </InlineEnding>
 )
 
 export const ChineseRichText: React.FC = () => (
@@ -286,8 +306,10 @@ export const InlineChineseRichText: React.FC = () => (
   </>
 )
 
-export const ShorterChineseStringText: React.FC = () => (
-  <>
+export const ShorterChineseStringText: React.FC<InlineActionProps> = ({
+  action,
+}) => (
+  <InlineEnding action={action}>
     从前有座山，山上有座庙，庙里有个老和尚，老和尚在给小和尚讲故事，故事讲的是从前有座山，山上有座庙，庙里有个老和尚，老和尚在给小和尚讲故事，故事讲的是从前有座山，山上有座庙，庙里有个老和尚，老和尚在给小和尚讲故事，故事讲的是从前有座山，山上有座庙，庙里有个老和尚，老和尚在给小和尚讲故事，故事讲的是从前有座山，山上有座庙，庙里有个老和尚，老和尚在给小和尚讲故事，故事讲的是从前有座山，山上有座庙，庙里有个老和尚，老和尚在给小和尚讲故事，故事讲的是从前有座山，山上有座庙，庙里有个老和尚，老和尚在给小和尚讲故事，故事讲的是从前有座山，山上有座庙，庙里有个老和尚，老和尚在给小和尚讲故事。
-  </>
+  </InlineEnding>
 )

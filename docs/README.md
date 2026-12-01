@@ -1,53 +1,61 @@
-# Starlight Starter Kit: Basics
+# React Truncate documentation
 
-[![Built with Starlight](https://astro.badg.es/v2/built-with-starlight/tiny.svg)](https://starlight.astro.build)
+The bilingual website at https://truncate.js.org uses Blackwork Docs, Next.js,
+Tailwind CSS and Pagefind. The integration follows the Blackwork docs starter
+generated with Create Preset. It consumes published packages, without local
+links to the Blackwork or Create Preset repositories.
 
-```
-npm create astro@latest -- --template starlight
-```
+The docs workspace uses Tailwind 4. The repository root retains Tailwind 3 for
+the existing ESLint Tailwind plugin; it does not participate in the docs build.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/withastro/starlight/tree/main/examples/basics)
-[![Open with CodeSandbox](https://assets.codesandbox.io/github/button-edit-lime.svg)](https://codesandbox.io/p/sandbox/github/withastro/starlight/tree/main/examples/basics)
+## Development
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Use Node.js 22 and the pnpm version pinned in the repository root.
+Run these commands from the repository root:
 
-## 🚀 Project Structure
-
-Inside of your Astro + Starlight project, you'll see the following folders and files:
-
-```
-.
-├── public/
-├── src/
-│   ├── assets/
-│   ├── content/
-│   │   ├── docs/
-│   │   └── config.ts
-│   └── env.d.ts
-├── astro.config.mjs
-├── package.json
-└── tsconfig.json
+```bash
+pnpm install
+pnpm build:lib
+pnpm dev
 ```
 
-Starlight looks for `.md` or `.mdx` files in the `src/content/docs/` directory. Each file is exposed as a route based on its file name.
+Development runs at http://localhost:4321. Build the library again after changing
+its source; the examples consume the workspace package's compiled entry point.
 
-Images can be added to `src/assets/` and embedded in Markdown with a relative link.
+## Build, verify and preview
 
-Static assets, like favicons, can be placed in the `public/` directory.
+```bash
+pnpm build:docs:e2e
+pnpm -F docs lint
+pnpm test:e2e:docs:preview
+pnpm -F docs start
+```
 
-## 🧞 Commands
+The static build and search index are written to `docs/dist`. The preview runs
+at http://localhost:4321. Use the static preview to check search; the development
+server does not generate Pagefind assets. The E2E suite starts its own static
+server on port 4175 and stops it after testing.
 
-All commands are run from the root of the project, from a terminal:
+`pnpm test:e2e:docs` also rebuilds the library and website before testing. Tests
+cover both languages, the original public paths, canonical metadata, links and
+anchors, language switching, search, installation tabs, code disclosure, mobile
+navigation, theme persistence and the interactive truncation examples.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+## Content and configuration
 
-## 👀 Want to learn more?
+- `src/contents/en` and `src/contents/zh`: original documentation and homepage
+  content. English stays at `/`; Chinese stays under `/zh/`.
+- `content.config.ts`: locale definitions and shared navigation order. Keep the
+  existing `/guides/*` and `/reference/*` paths, including trailing slashes.
+- `docs.config.ts`: site metadata, translated shell labels and MDX components.
+- `src/components`: documentation widgets and live client-side examples.
+- `src/search`: localized Blackwork search dialog.
+- `public`: existing favicon, logo, social preview and `CNAME`.
 
-Check out [Starlight’s docs](https://starlight.astro.build/), read [the Astro documentation](https://docs.astro.build), or jump into the [Astro Discord server](https://astro.build/chat).
+Register MDX components in `docs.config.ts` instead of importing them inside
+MDX. Use client boundaries for interactive widgets and keep article content
+server-rendered. Example containers intentionally use `not-prose` so article
+typography does not change the text-measurement results.
+
+The existing GitHub Pages workflow still consumes `docs/dist`. Local build and
+preview commands do not publish or deploy the website.

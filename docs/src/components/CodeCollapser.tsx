@@ -1,3 +1,12 @@
+'use client'
+
+import {
+  Button,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from 'blackwork'
+import { ChevronRight } from 'lucide-react'
 import React, { useMemo, useState } from 'react'
 import { type Languages, getTranslation } from '@/i18n'
 
@@ -7,11 +16,6 @@ export const CodeCollapser: React.FC<{
   children: React.ReactNode
 }> = ({ lang, open: defaultOpen = false, children }) => {
   const [open, setOpen] = useState(defaultOpen)
-
-  const onToggle = (e: React.SyntheticEvent<HTMLDetailsElement, Event>) => {
-    const target = e.target as HTMLDetailsElement
-    setOpen(target.open)
-  }
 
   const summary = useMemo(() => {
     const action = getTranslation(
@@ -24,10 +28,27 @@ export const CodeCollapser: React.FC<{
   }, [lang, open])
 
   return (
-    <details className="my-6 w-full" open={open} onToggle={onToggle}>
-      <summary>{summary}</summary>
-
-      {children}
-    </details>
+    <Collapsible
+      data-testid="demo-code"
+      className="border-border my-6 w-full border-l-2 pl-2"
+      open={open}
+      onOpenChange={setOpen}
+    >
+      <CollapsibleTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="gap-1 px-1 text-base"
+        >
+          <ChevronRight
+            aria-hidden="true"
+            className={open ? 'size-4 rotate-90' : 'size-4'}
+          />
+          {summary}
+        </Button>
+      </CollapsibleTrigger>
+      <CollapsibleContent>{children}</CollapsibleContent>
+    </Collapsible>
   )
 }

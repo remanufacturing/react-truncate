@@ -1,3 +1,5 @@
+'use client'
+
 import React, { Fragment, useMemo } from 'react'
 import { type Languages, getTranslation } from '@/i18n'
 import pkg from '../../../package.json'

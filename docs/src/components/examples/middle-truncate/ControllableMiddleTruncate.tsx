@@ -27,9 +27,8 @@ export const ControllableMiddleTruncate: React.FC<{
         lang={lang}
         labelKey="example.width"
         value={width}
-        min="50"
-        max="100"
-        defaultValue={DEFAULT_WIDTH_VALUE}
+        min={50}
+        max={100}
         onChange={setWidth}
         data-testid={`${testIdPrefix}-width`}
       />
@@ -38,9 +37,8 @@ export const ControllableMiddleTruncate: React.FC<{
         lang={lang}
         labelKey="example.end"
         value={end}
-        min="-100"
-        max="100"
-        defaultValue={DEFAULT_END_VALUE}
+        min={-100}
+        max={100}
         onChange={setEnd}
         percentable={false}
         data-testid={`${testIdPrefix}-end`}

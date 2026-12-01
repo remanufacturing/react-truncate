@@ -1,0 +1,127 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'blackwork/tailwind.css';
+@import '@blackwork/docs/tailwind.css';
+@plugin '@tailwindcss/typography';
+@custom-variant dark (&:where(.dark, .dark *));
+
+[data-docs-region='article-header'] {
+  padding-top: 0.5rem;
+  padding-bottom: 1.5rem;
+}
+
+[data-docs-region='article-content'] {
+  gap: 1.5rem;
+}
+
+.prose[data-docs-region='article-body'] {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.75;
+  color: var(--foreground);
+}
+
+.prose[data-docs-region='article-body'] > :first-child {
+  margin-top: 0;
+}
+
+.prose[data-docs-region='article-body'] [data-slot='tabs-list'] {
+  margin-top: 1rem;
+}
+
+.prose[data-docs-region='article-body']
+  :where(p, ul, ol, blockquote, pre, table, details):not(
+    :where(.not-prose, .not-prose *)
+  ) {
+  margin-block: 1rem 0;
+}
+
+.prose[data-docs-region='article-body']
+  :where(li):not(:where(.not-prose, .not-prose *)) {
+  margin-block: 0;
+}
+
+.prose[data-docs-region='article-body']
+  :where(li + li):not(:where(.not-prose, .not-prose *)) {
+  margin-top: 0.25rem;
+}
+
+.prose[data-docs-region='article-body']
+  :where(a):not(:where(.not-prose, .not-prose *)) {
+  color: #1685a3;
+  font-weight: inherit;
+}
+
+.dark
+  .prose[data-docs-region='article-body']
+  :where(a):not(:where(.not-prose, .not-prose *)) {
+  color: #7addf7;
+}
+
+.prose[data-docs-region='article-body']
+  :where(code:not(pre code)):not(:where(.not-prose, .not-prose *)) {
+  font-weight: 400;
+  border-radius: 0;
+}
+
+.prose[data-docs-region='article-body'] :where(code)::before,
+.prose[data-docs-region='article-body'] :where(code)::after {
+  content: none;
+}
+
+.home-start {
+  background-color: #40bad7;
+  color: #fff;
+}
+
+.home-start:hover {
+  background-color: #2ca6c2;
+}
+
+@media (width >= 48rem) {
+  .home-start {
+    min-height: 3.5rem;
+  }
+}
+
+@layer base {
+  body {
+    @apply min-h-dvh bg-background text-foreground antialiased;
+  }
+  article :where(h2, h3, h4)[id] {
+    scroll-margin-top: 6rem;
+  }
+  article :where(p, li):not(:where(.not-prose, .not-prose *)) {
+    @apply text-pretty;
+  }
+  article :where(pre.shiki) {
+    @apply overflow-x-auto rounded-lg border border-border;
+  }
+  article :where(code:not(pre code)) {
+    @apply break-words rounded bg-muted px-1 py-0.5;
+  }
+  .dark article :where(pre.shiki, pre.shiki span) {
+    background-color: var(--shiki-dark-bg) !important;
+    color: var(--shiki-dark) !important;
+  }
+}
+
+@media (width < 48rem) {
+  [data-docs-region='header'] > div {
+    @apply gap-2 px-3;
+  }
+  [data-docs-region='header-brand'] {
+    max-width: calc(100vw - 236px);
+  }
+  [data-docs-region='header-brand'] + button {
+    @apply shrink-0;
+  }
+  [data-docs-region='header-brand']:first-child {
+    @apply mr-auto;
+  }
+  [data-docs-region='header'] > div > div:first-child {
+    @apply gap-1 overflow-visible;
+  }
+  [data-docs-region='header-actions'] {
+    @apply ml-0 shrink-0 pl-0;
+  }
+}
