@@ -55,6 +55,7 @@ jobs:
         with:
           name: site-build
           if-no-files-found: error
+          include-hidden-files: true
           path: |
             dist
             docs/dist
@@ -104,5 +105,6 @@ jobs:
         with:
           target_branch: gh-pages
           build_dir: docs/dist
+          jekyll: false
         env:
           GITHUB_TOKEN: ${{ secrets.ACCESS_TOKEN }}
