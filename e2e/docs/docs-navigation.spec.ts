@@ -23,6 +23,7 @@ const locales = [
 const routes = [
   '/',
   '/guides/getting-started/',
+  '/guides/how-it-works/',
   '/guides/faq/',
   '/guides/about/',
   '/reference/middle-truncate/',

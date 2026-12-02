@@ -6,6 +6,7 @@ const sidebar: DocsSidebarConfigNode[] = [
     label: { en: 'Guides', zh: '指南' },
     items: [
       { type: 'item', href: '/guides/getting-started' },
+      { type: 'item', href: '/guides/how-it-works' },
       { type: 'item', href: '/guides/faq' },
       { type: 'item', href: '/guides/about' },
     ],
