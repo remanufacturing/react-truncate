@@ -39,6 +39,11 @@ export default async function globalSetup() {
     stdio: 'inherit',
   })
 
+  execSync('node smoke/scripts/verify-package.mjs', {
+    cwd: repoRoot,
+    stdio: 'inherit',
+  })
+
   const child = spawn(
     'pnpm',
     [
