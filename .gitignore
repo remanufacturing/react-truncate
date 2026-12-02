@@ -42,4 +42,5 @@ demo
 playwright-report
 test-results
 smoke/.artifacts
+smoke/consumer/pnpm-lock.yaml
 *.tgz

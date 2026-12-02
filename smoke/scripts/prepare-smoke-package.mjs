@@ -73,7 +73,7 @@ writeFileSync(
 )
 
 try {
-  execSync('pnpm install --force --no-lockfile --ignore-workspace', {
+  execSync('pnpm install --force --no-lockfile --no-prefer-frozen-lockfile', {
     cwd: consumerRoot,
     stdio: 'inherit',
   })
