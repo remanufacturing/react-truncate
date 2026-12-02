@@ -40,6 +40,7 @@
     "test:e2e:docs": "playwright test --config playwright.docs.config.ts",
     "test:e2e:docs:preview": "cross-env SKIP_DOCS_E2E_BUILD=1 playwright test --config playwright.docs.config.ts",
     "test:e2e:ui": "playwright test --ui",
+    "bench": "node bench/run.mjs",
     "smoke:prepare": "node ./smoke/scripts/prepare-smoke-package.mjs",
     "test:smoke": "playwright test --config smoke/playwright.config.ts",
     "coverage": "vitest run --coverage",
