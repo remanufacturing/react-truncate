@@ -1,2 +1,15 @@
 packages:
   - docs
+
+shamefullyHoist: true
+autoInstallPeers: true
+
+minimumReleaseAgeExclude:
+  - tsdown@0.23.8
+  - rolldown-plugin-dts@0.30.3
+
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  msw: false
