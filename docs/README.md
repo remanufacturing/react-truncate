@@ -48,6 +48,7 @@ navigation, theme persistence and the interactive truncation examples.
 - `content.config.ts`: locale definitions and shared navigation order. Keep the
   existing `/guides/*` and `/reference/*` paths, including trailing slashes.
 - `docs.config.ts`: site metadata, translated shell labels and MDX components.
+- `site.config.ts`: shared site identity and canonical origin.
 - `src/components`: documentation widgets and live client-side examples.
 - `src/search`: localized Blackwork search dialog.
 - `public`: existing favicon, logo, social preview and `CNAME`.
@@ -59,3 +60,29 @@ typography does not change the text-measurement results.
 
 The existing GitHub Pages workflow still consumes `docs/dist`. Local build and
 preview commands do not publish or deploy the website.
+
+## Search and AI discovery
+
+The production build runs `scripts/build-discovery.ts` after the static export
+and search indexing. It uses the same Blackwork content registry and MDX sources
+as the website, and generates these files in `docs/dist`:
+
+- `robots.txt`: public crawling rules and the sitemap location.
+- `sitemap.xml`: canonical HTML pages with available language alternates.
+- `llms.txt`: package identity, version, installation, and bilingual document links.
+- `llms-full.txt`: all English and Chinese documentation in one text file.
+- `index.md` beside each HTML page, including `/index.md` and `/zh/index.md`.
+  Each HTML page advertises its Markdown version with a `text/markdown` alternate.
+
+Markdown conversion preserves code fences, API tables, links, and the contents
+of every installation tab and code disclosure. Interactive widgets link back to
+the HTML page; shared About content is expanded from `@re-dev/about`. Dynamic
+repository statistics are omitted. New MDX components and expressions require an explicit
+conversion so that the build fails instead of silently losing documentation.
+
+These generated files are available in the static preview, not `next dev`.
+Do not edit build output or maintain a second copy of the documentation. Run
+`pnpm test:e2e:docs:preview` after building to verify discovery URLs, Markdown
+content, canonical metadata, and bilingual sitemap coverage. `llms.txt` provides
+an optional entry point for supporting agents; search visibility still depends
+on the public HTML documentation and search engine indexing.

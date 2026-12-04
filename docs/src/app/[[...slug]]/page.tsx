@@ -13,6 +13,7 @@ import React from 'react'
 import { HomePage } from '@/components/Content'
 import { getAboutContent } from '@/components/about-content'
 import { docsConfig } from '../../../docs.config'
+import { siteConfig } from '../../../site.config'
 
 export const dynamicParams = false
 
@@ -34,20 +35,33 @@ export async function generateMetadata({
     params,
     rootDir: '.',
   })
+  const title =
+    metadata.title === `${siteConfig.title} | ${siteConfig.title}`
+      ? siteConfig.title
+      : metadata.title
+  const image = `${siteConfig.url}/og-image.jpg`
   return {
     ...metadata,
+    title,
+    alternates: {
+      ...metadata.alternates,
+      types: {
+        'text/markdown': `${String(metadata.alternates?.canonical).replace(/\/?$/, '/')}index.md`,
+      },
+    },
     icons: { icon: '/favicon.ico' },
     openGraph: {
-      title: metadata.title,
+      title,
       description: metadata.description,
       url: metadata.alternates?.canonical,
-      images: ['https://truncate.js.org/og-image.jpg'],
+      images: [image],
+      type: 'website',
     },
     twitter: {
-      title: metadata.title,
+      title,
       description: metadata.description,
       card: 'summary_large_image',
-      images: ['https://truncate.js.org/og-image.jpg'],
+      images: [image],
     },
   }
 }
