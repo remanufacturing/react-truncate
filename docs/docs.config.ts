@@ -1,5 +1,6 @@
 import { defineDocsConfig } from '@blackwork/docs'
 import { docsContentConfig } from './content.config'
+import { siteConfig } from './site.config'
 import { AppliesTo, RelatedIssues } from './src/components/AppliesTo'
 import { CodeCollapser } from './src/components/CodeCollapser'
 import { About, CardGrid, FeatureCard } from './src/components/Content'
@@ -19,12 +20,7 @@ import { DocsHeaderSearchAction } from './src/search/docs-search'
 
 export const docsConfig = defineDocsConfig({
   content: docsContentConfig,
-  site: {
-    title: 'React Truncate',
-    url: 'https://truncate.js.org',
-    description:
-      'Provides `Truncate`, `MiddleTruncate` and `ShowMore` React components for truncating multi-line spans and adding an ellipsis.',
-  },
+  site: siteConfig,
   home: {
     title: 'React Truncate',
     badge: false,
