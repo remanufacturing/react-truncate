@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://truncate.js.org/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://truncate.js.org/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://truncate.js.org/zh/" />
+  </url>
+  <url>
+    <loc>https://truncate.js.org/guides/about/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://truncate.js.org/guides/about/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://truncate.js.org/zh/guides/about/" />
+  </url>
+  <url>
+    <loc>https://truncate.js.org/guides/faq/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://truncate.js.org/guides/faq/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://truncate.js.org/zh/guides/faq/" />
+  </url>
+  <url>
+    <loc>https://truncate.js.org/guides/getting-started/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://truncate.js.org/guides/getting-started/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://truncate.js.org/zh/guides/getting-started/" />
+  </url>
+  <url>
+    <loc>https://truncate.js.org/guides/how-it-works/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://truncate.js.org/guides/how-it-works/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://truncate.js.org/zh/guides/how-it-works/" />
+  </url>
+  <url>
+    <loc>https://truncate.js.org/reference/middle-truncate/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://truncate.js.org/reference/middle-truncate/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://truncate.js.org/zh/reference/middle-truncate/" />
+  </url>
+  <url>
+    <loc>https://truncate.js.org/reference/show-more/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://truncate.js.org/reference/show-more/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://truncate.js.org/zh/reference/show-more/" />
+  </url>
+  <url>
+    <loc>https://truncate.js.org/reference/truncate/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://truncate.js.org/reference/truncate/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://truncate.js.org/zh/reference/truncate/" />
+  </url>
+  <url>
+    <loc>https://truncate.js.org/reference/truncate-group/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://truncate.js.org/reference/truncate-group/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://truncate.js.org/zh/reference/truncate-group/" />
+  </url>
+  <url>
+    <loc>https://truncate.js.org/zh/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://truncate.js.org/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://truncate.js.org/zh/" />
+  </url>
+  <url>
+    <loc>https://truncate.js.org/zh/guides/about/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://truncate.js.org/guides/about/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://truncate.js.org/zh/guides/about/" />
+  </url>
+  <url>
+    <loc>https://truncate.js.org/zh/guides/faq/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://truncate.js.org/guides/faq/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://truncate.js.org/zh/guides/faq/" />
+  </url>
+  <url>
+    <loc>https://truncate.js.org/zh/guides/getting-started/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://truncate.js.org/guides/getting-started/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://truncate.js.org/zh/guides/getting-started/" />
+  </url>
+  <url>
+    <loc>https://truncate.js.org/zh/guides/how-it-works/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://truncate.js.org/guides/how-it-works/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://truncate.js.org/zh/guides/how-it-works/" />
+  </url>
+  <url>
+    <loc>https://truncate.js.org/zh/reference/middle-truncate/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://truncate.js.org/reference/middle-truncate/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://truncate.js.org/zh/reference/middle-truncate/" />
+  </url>
+  <url>
+    <loc>https://truncate.js.org/zh/reference/show-more/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://truncate.js.org/reference/show-more/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://truncate.js.org/zh/reference/show-more/" />
+  </url>
+  <url>
+    <loc>https://truncate.js.org/zh/reference/truncate/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://truncate.js.org/reference/truncate/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://truncate.js.org/zh/reference/truncate/" />
+  </url>
+  <url>
+    <loc>https://truncate.js.org/zh/reference/truncate-group/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://truncate.js.org/reference/truncate-group/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://truncate.js.org/zh/reference/truncate-group/" />
+  </url>
+</urlset>

@@ -1,0 +1,6 @@
+:HL["/_next/static/chunks/3-13y-cfo1fwk.css","style"]
+:HL["https://avatars.githubusercontent.com/u/4450694?v=4","image"]
+:HL["https://avatars.githubusercontent.com/u/19528905?v=4","image"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":{"n":"slug","t":"oc","k":"zh/guides/getting-started","s":[]},"h":65632,"c":"$Q2"}]]
+0:{"b":"hU4QjqSS1IZzJMD1h_-pN","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}

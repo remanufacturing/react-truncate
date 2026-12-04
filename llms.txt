@@ -1,0 +1,43 @@
+# React Truncate
+
+> React components for multi-line text truncation, middle ellipsis, expand/collapse controls, and whole-item group truncation.
+
+Package: `@re-dev/react-truncate` (documentation version: 0.7.0).
+Install: `npm install @re-dev/react-truncate`.
+This maintained fork of `react-truncate` uses the `@re-dev/react-truncate` package name. Use its documented imports and version-specific APIs.
+
+React peer dependency: `>=19.0.0 || >=18.0.0 || >=17.0.0 || >=16.0.0`; React DOM: `>=19.0.0 || >=18.0.0 || >=17.0.0 || >=16.0.0`.
+
+Components: Truncate (multi-line text), MiddleTruncate (middle ellipsis), ShowMore (expand/collapse), TruncateGroup (whole items such as tags and avatars).
+
+Documentation below includes API types, defaults, examples, limitations, and version notes. Interactive demos are linked to their HTML pages.
+
+## English
+
+- [React Truncate](https://truncate.js.org/index.md): Provides `Truncate`, `MiddleTruncate` and `ShowMore` React components for truncating multi-line spans and adding an ellipsis.
+- [About](https://truncate.js.org/guides/about/index.md): About Remanufacturing, Standing on the shoulders of giants and giving new life to dusty tools!
+- [Frequently Asked Questions](https://truncate.js.org/guides/faq/index.md): Common questions and usage notes for `@re-dev/react-truncate`.
+- [Getting Started](https://truncate.js.org/guides/getting-started/index.md): Introduction to the `@re-dev/react-truncate` package, This package provides a series of React components for text omission scenarios such as truncating multi-line text or ellipsis in the middle.
+- [How It Works](https://truncate.js.org/guides/how-it-works/index.md): Learn how `@re-dev/react-truncate` measures text across rendering paths, handles responsive updates, and performs on real-browser benchmarks.
+- [MiddleTruncate](https://truncate.js.org/reference/middle-truncate/index.md): Usage of the `MiddleTruncate` component.
+- [ShowMore](https://truncate.js.org/reference/show-more/index.md): Usage of the `ShowMore` component.
+- [Truncate](https://truncate.js.org/reference/truncate/index.md): Usage of the `Truncate` component.
+- [TruncateGroup](https://truncate.js.org/reference/truncate-group/index.md): Usage of the `TruncateGroup` component.
+
+## 简体中文
+
+- [React Truncate](https://truncate.js.org/zh/index.md): 提供 `Truncate`、`MiddleTruncate` 和 `ShowMore` React 组件，用于截断多行跨度并添加省略号。
+- [关于](https://truncate.js.org/zh/guides/about/index.md): 关于 Remanufacturing ，站在巨人的肩膀上，为布满灰尘的工具赋予新的生命！
+- [常见问题](https://truncate.js.org/zh/guides/faq/index.md): 使用过程中常见的问题与处理说明。
+- [快速上手](https://truncate.js.org/zh/guides/getting-started/index.md): 关于 `@re-dev/react-truncate` 的入门介绍，本包提供了一系列用于截断多行文本、或者中间省略等文本省略场景的 React 组件。
+- [实现原理](https://truncate.js.org/zh/guides/how-it-works/index.md): 了解 `@re-dev/react-truncate` 各截断路径的测量机制、响应式更新策略与实测性能基线。
+- [MiddleTruncate](https://truncate.js.org/zh/reference/middle-truncate/index.md): Usage of the `MiddleTruncate` component.
+- [ShowMore](https://truncate.js.org/zh/reference/show-more/index.md): Usage of the `ShowMore` component.
+- [Truncate](https://truncate.js.org/zh/reference/truncate/index.md): Usage of the `Truncate` component.
+- [TruncateGroup](https://truncate.js.org/zh/reference/truncate-group/index.md): Usage of the `TruncateGroup` component.
+
+## Optional
+
+- [Full documentation](https://truncate.js.org/llms-full.txt): All English and Chinese pages in one file.
+- [Changelog](https://github.com/remanufacturing/react-truncate/blob/main/CHANGELOG.md): Release history.
+- [Repository](https://github.com/remanufacturing/react-truncate): Source code and issues.

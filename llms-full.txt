@@ -1,0 +1,2050 @@
+# React Truncate
+
+> React components for multi-line text truncation, middle ellipsis, expand/collapse controls, and whole-item group truncation.
+
+Package: `@re-dev/react-truncate` (documentation version: 0.7.0).
+Install: `npm install @re-dev/react-truncate`.
+This maintained fork of `react-truncate` uses the `@re-dev/react-truncate` package name. Use its documented imports and version-specific APIs.
+
+React peer dependency: `>=19.0.0 || >=18.0.0 || >=17.0.0 || >=16.0.0`; React DOM: `>=19.0.0 || >=18.0.0 || >=17.0.0 || >=16.0.0`.
+
+Components: Truncate (multi-line text), MiddleTruncate (middle ellipsis), ShowMore (expand/collapse), TruncateGroup (whole items such as tags and avatars).
+
+Documentation below includes API types, defaults, examples, limitations, and version notes. Interactive demos are linked to their HTML pages.
+
+---
+
+Language: en
+
+# React Truncate
+
+Provides `Truncate`, `MiddleTruncate` and `ShowMore` React components for truncating multi-line spans and adding an ellipsis.
+
+Source: https://truncate.js.org/
+
+## Out-of-the-box components
+
+### ShowMore
+
+Multi-line elliptical component with `expand` / `collapse` buttons, can be
+expanded with more custom functions.
+
+### MiddleTruncate
+
+More interesting than ordinary elision, positions can be specified to
+preserve the content of the first and last parts of the text, and only
+process the omitted components for the middle content.
+
+### Truncate
+
+The underlying basic components provide intelligent truncation function
+processing and can encapsulate more expansion capabilities according to your
+business needs.
+
+---
+
+Language: en
+
+# About
+
+About Remanufacturing, Standing on the shoulders of giants and giving new life to dusty tools!
+
+Source: https://truncate.js.org/guides/about/
+
+Standing on the shoulders of giants and giving new life to dusty tools!
+
+## Why do this?
+
+There are some open source tools that have high code quality, are used by many people, and have stable basic functions. However, they have not been maintained for many years and cannot continue to adapt to the latest version of the host technology stack, for example:
+
+1. Only suitable for React 16 or previous versions, not applicable for current React 18+ or future versions
+2. Only adapts to Vue 2 but cannot adapt to the current Vue 3
+
+In addition to the above problems, the most important point is that the original author has not continued maintenance for a long time and no longer responds to issues under the repository. There is a lack of bug fixes and new features.
+
+Therefore, from the perspective of self-use and maintaining the open source spirit, such projects are forked and continuously iterated.
+
+## Why this name?
+
+It can be noted that the package names of this organization are all based on the scope of [@re-dev](https://www.npmjs.com/org/re-dev) , which contains both the meaning of Redevelopment and Remanufacturing.
+
+Redevelopment can simply be called "renovation", but Remanufacturing contains a deeper meaning.
+
+During the development process, in addition to upgrading the old technology stack and simply adapting it to the development of host technology, the final new product not only maintains the usability of the original functions in strict accordance with the standards of the original product, but also meets the original user needs. , and more new functions will be added to give the tool more capabilities and meet the expectations of more new users.
+
+In this process, it is very close to Wikipedia’s explanation of [Remanufacturing](https://en.wikipedia.org/wiki/Remanufacturing):
+
+> Remanufacturing is "the rebuilding of a product to specifications of the original manufactured product using a combination of reused, repaired and new parts". It requires the repair or replacement of worn out or obsolete components and modules. Parts subject to degradation affecting the performance or the expected life of the whole are replaced. Remanufacturing is a form of a product recovery process that differs from other recovery processes in its completeness: a remanufactured machine should match the same customer expectation as new machines.
+
+Simply put, there are no standards for "refurbishment", while there are standards and quality requirements for "remanufacturing".
+
+This is the vision and direction of the organization's projects.
+
+---
+
+Language: en
+
+# Frequently Asked Questions
+
+Common questions and usage notes for `@re-dev/react-truncate`.
+
+Source: https://truncate.js.org/guides/faq/
+
+## Does truncation update when only the container width changes?
+
+Yes, starting from `v0.7.0`. In browsers that support [ResizeObserver](https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver), the component automatically observes its container—covering resizable panels and hidden-to-visible transitions—while falling back to `window.resize` elsewhere.
+
+In earlier versions (see [#18](https://github.com/remanufacturing/react-truncate/issues/18)), changing `key` to force a remount was the usual workaround. With `v0.7.0+`, you can remove that workaround and keep the component mounted so `<ShowMore />` preserves its expanded state while resizing.
+
+## What happens if a web font finishes loading late?
+
+Starting from `v0.7.0`, the component recalculates once fonts finish loading, even if the container width stays the same. CSS `text-transform` and fallback measurement when Canvas is unavailable are also handled internally.
+
+## Do Chinese or mixed-language texts still need `separator=""`?
+
+Usually no longer needed since `v0.7.0`. Truncation now follows native CJK wrapping by default and respects CSS `word-break: break-all`. You can still pass a custom `separator` if your content requires specific segmentation rules.
+
+## Which component or option should I pick?
+
+* Use `<ShowMore />` when you need expand/collapse controls.
+* Use `<MiddleTruncate />` when the beginning and end of the text matter more than the middle (e.g. file paths or addresses).
+* Use `<Truncate />` directly when you want custom ellipsis rendering or your own wrapper.
+* Set `truncateAt="word"` (`v0.7.0+`) on `<Truncate />` or `<ShowMore />` when you want complete whitespace-delimited words on the last line; the default character mode keeps as much text as possible.
+* Use `<TruncateGroup />` (`v0.7.0+`) for tags, avatars, or buttons where each direct child should stay whole.
+
+---
+
+Language: en
+
+# Getting Started
+
+Introduction to the `@re-dev/react-truncate` package, This package provides a series of React components for text omission scenarios such as truncating multi-line text or ellipsis in the middle.
+
+Source: https://truncate.js.org/guides/getting-started/
+
+This package provides a series of React components for text omission scenarios such as truncating multi-line text or ellipsis in the middle.
+
+## Introduction
+
+This is a Fork version from [react-truncate](https://github.com/pablosichert/react-truncate) (Based on `v2.4.0` ) .
+
+The following upgrades have been made based on this version:
+
+1. Use React Hooks instead of Class syntax to extend support for React 18+ / 19+
+2. Use TypeScript to refactor the source code and provide more complete type declarations (no need to install additional `@types/react-truncate` package)
+3. Built-in `<ShowMore />` component (the original author’s [another package](https://github.com/pablosichert/react-show-more), which encapsulates `<Truncate />`, exists and Similar problems with Truncate are no longer maintained)
+4. Built-in new `<MiddleTruncate />` component to realize ellipsis in the middle of text (encapsulation of `<Truncate />`)
+5. Built-in `<TruncateGroup />` component for keeping complete direct children such as tags or avatars within limited rows (added in `v0.7.0`)
+
+Since the original version has not been maintained for a long time and the original author is rarely active, it is planned to handle some issues that need to be solved through this repository. Thanks to the original author Years of dedication.
+
+## Installation
+
+Run the following command in your terminal to install this package in your project.
+
+### pnpm
+
+```bash
+pnpm add @re-dev/react-truncate
+```
+
+### npm
+
+```bash
+npm i @re-dev/react-truncate
+```
+
+### yarn
+
+```bash
+yarn add @re-dev/react-truncate
+```
+
+This package has two peer dependencies of React, `react` and `react-dom`. Please install them together (version requirements are React 16+ ).
+
+## With CDN
+
+If you’re using a CDN for your project, please ensure that the version is `v0.4.6` or later. The CDN entry file provides an [IIFE](https://developer.mozilla.org/en-US/docs/Glossary/IIFE) that registers a global variable named `ReactTruncate` (accessible as `window.ReactTruncate` ).
+
+### UNPKG
+
+```html
+<script src="https://unpkg.com/@re-dev/react-truncate" crossorigin></script>
+```
+
+### jsDelivr
+
+```html
+<script
+  src="https://cdn.jsdelivr.net/npm/@re-dev/react-truncate"
+  crossorigin
+></script>
+```
+
+Note: Make sure to include the React CDN before this script to avoid runtime errors.
+
+```html
+<!-- React and ReactDOM -->
+<script
+  src="https://unpkg.com/react@18/umd/react.production.min.js"
+  crossorigin
+></script>
+<script
+  src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"
+  crossorigin
+></script>
+```
+
+## Bundles
+
+This package provides three build formats, allowing you to choose the one that best fits your development environment or runtime requirements.
+
+|  Filename | Target Environment | Description                                               |
+| :-------: | :----------------: | :-------------------------------------------------------- |
+| index.mjs | Node.js & Browsers | ESM module, suitable for modern browsers and bundlers     |
+| index.cjs |       Node.js      | CommonJS module, designed for Node.js and legacy bundlers |
+|  index.js |      Browsers      | IIFE module, designed for direct use in browsers          |
+
+How It Works?
+
+* When using `import` , the ESM file (index.mjs) will be automatically resolved in supported environments.
+* When using `require` , the CommonJS file (index.cjs) will be automatically resolved.
+* For browser environments, use the IIFE file (index.js), which registers a global variable.
+
+What about exports in package.json?
+
+Here’s how this package defines its entry points for various environments and tools. You can also view the full [package.json](https://github.com/remanufacturing/react-truncate/blob/main/package.json) for reference:
+
+```json
+{
+  "name": "@re-dev/react-truncate",
+  "files": ["dist"],
+  "main": "./dist/index.cjs", // CommonJS entry for Node.js
+  "module": "./dist/index.mjs", // ESM entry for modern bundlers
+  "types": "./dist/index.d.ts", // TypeScript types declaration
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs", // ESM import path
+      "require": "./dist/index.cjs", // CommonJS require path
+      "types": "./dist/index.d.ts" // Explicit TypeScript types path
+    }
+  },
+  "browser": "./dist/index.js", // Browser-specific entry (IIFE)
+  "unpkg": "./dist/index.js", // UNPKG CDN entry (IIFE)
+  "jsdelivr": "./dist/index.js" // jsDelivr CDN entry (IIFE)
+}
+```
+
+## Test environment
+
+This package is compatible with popular testing tools like [Jest](https://github.com/jestjs/jest) , and by default, the `main` field will be used as the entry point during testing. However, different projects may also encounter test environment operation errors or warnings. Here are some common scenarios and solutions:
+
+1. Canvas-Related Errors:
+
+Since this package rely on the Canvas API (which is not natively available in Node.js), errors might occur when running test scripts. To resolve this, you can install a Canvas implementation like [node-canvas](https://github.com/Automattic/node-canvas):
+
+### pnpm
+
+```bash
+pnpm add -D canvas
+```
+
+### npm
+
+```bash
+npm i -D canvas
+```
+
+### yarn
+
+```bash
+yarn add -D canvas
+```
+
+Refer to the error log for further details about any missing dependencies.
+
+2. Using a Different Entry Point
+
+If you want to use the ESM module instead of the default CommonJS entry during testing, you can configure Jest’s [moduleNameMapper](https://jestjs.io/docs/configuration#modulenamemapper-objectstring-string--arraystring) to override the default mapping.
+
+For example:
+
+```js
+// jest.config.js
+module.exports = {
+  moduleNameMapper: {
+    '^@re-dev/react-truncate$':
+      '<rootDir>/node_modules/@re-dev/react-truncate/dist/index.mjs',
+  },
+}
+```
+
+## Acknowledgement
+
+The development of this project was only possible due to the inspiration and ideas from these amazing projects.
+
+[Pablo Sichert](https://github.com/pablosichert)
+
+* [react-truncate](https://github.com/pablosichert/react-truncate): Provides basic code and design ideas of Truncate, where it all started
+* [react-show-more](https://github.com/pablosichert/react-show-more): Provides basic code and design ideas of ShowMore
+
+[Simão Garcia](https://github.com/Severancedev)
+
+* [Truncate.tsx](https://gist.github.com/Severancedev/fd4dc55b0d0ca170d8d23089bf28b01b): Provides the first version of react-truncate from Class Component syntax to Functional Component and TypeScript conversion
+
+## Contributors
+
+https\://github.com/remanufacturing/react-truncate/graphs/contributors
+
+## License
+
+MIT License © 2023-PRESENT [chengpeiquan](https://github.com/chengpeiquan) .
+
+---
+
+Language: en
+
+# How It Works
+
+Learn how `@re-dev/react-truncate` measures text across rendering paths, handles responsive updates, and performs on real-browser benchmarks.
+
+Source: https://truncate.js.org/guides/how-it-works/
+
+Different truncation scenarios require different trade-offs: plain Latin text can be measured quickly in memory with Canvas, CJK text needs browser line-breaking rules, rich text must preserve inline DOM nodes, and tag groups need indivisible items. `@re-dev/react-truncate` picks the lightest measurement path that fits the current component and props.
+
+## Measurement Paths
+
+| Path                 | Engine                   | Best For                                          |
+| -------------------- | ------------------------ | ------------------------------------------------- |
+| Plain text (default) | Canvas `measureText`     | Latin / English text, or `separator=""`           |
+| CJK / `break-all`    | Browser DOM wrap         | CJK mixed text (default), `word-break: break-all` |
+| `preserveMarkup`     | Inline DOM binary search | Collapsed inline links and styles (opt-in)        |
+| `TruncateGroup`      | Item box binary search   | Indivisible tags, avatars, buttons                |
+
+## How Each Path Works
+
+### Plain Text
+
+When the content has no CJK characters, `preserveMarkup` is off, and `word-break: break-all` is not applied, `<Truncate />` (along with `<ShowMore />` and `<MiddleTruncate />`) reads the container content width once, syncs the computed font and `letter-spacing` to an offscreen Canvas context, and computes line breaks in memory via `canvas.measureText()` before committing a single render.
+
+If CSS properties that Canvas cannot reproduce are active (such as `text-transform`, custom `word-spacing`, or `font-variant`), or if Canvas is unavailable in the environment, the component automatically falls back to a hidden DOM measurer without extra configuration.
+
+### CJK & `break-all`
+
+Chinese, Japanese, and Korean text follow browser-native line-breaking and punctuation rules that simple space splitting cannot match accurately. Starting from `v0.7.0`, when using the default `separator=" "` with CJK characters—or when `word-break: break-all` is set—the component routes through `browser-text` to measure against real browser wrapping.
+
+For large CJK lists where minimizing reflow matters more than native CJK punctuation rules, passing `separator=""` bypasses `browser-text` and stays on the pure Canvas path (see the benchmark numbers below).
+
+### Inline Markup
+
+`preserveMarkup` is opt-in by design. When enabled, the component clones the rendered inline DOM into a hidden measurement container and binary-searches by line height so links, classes, and inline styles remain intact in the collapsed state. Enable it only when collapsed output needs live inline markup.
+
+### Item Groups
+
+`<TruncateGroup />` (added in `v0.7.0`) measures the bounding boxes (`getBoundingClientRect`) of its direct children and binary-searches for the longest prefix that fits within `lines` rows, rendering `+N` or a custom `ellipsis` for the rest. Because it operates on whole items, layout recalculations stay much lower than character-level DOM measurement.
+
+### Resize & Fonts
+
+Starting from `v0.7.0`, container resizes and web font updates are handled automatically:
+
+* **Container resizing**: Uses `ResizeObserver` on the parent element (covering resizable panels and hidden-to-visible transitions) with `flushSync` so re-measurement finishes before paint without multi-line flicker. Environments without `ResizeObserver` fall back to `window.resize`.
+* **Web font loading**: Listens to `document.fonts.ready` and `loadingdone`, recalculating automatically once fonts settle even when container width does not change.
+
+## Performance Baseline
+
+The numbers below come from the repository's real-browser benchmark suite (located in `bench/`, reproducible locally with `pnpm bench`), comparing internal paths alongside native CSS `-webkit-line-clamp` as a browser baseline.
+
+**Test Environment**
+
+* **OS & Hardware**: macOS (Darwin 27.3.0, arm64), Apple M3 Max (14 logical cores)
+* **Runtime & Browser**: Node v22.19.0, Playwright Chromium 145.0.7632.6 (headless), viewport `1440 × 900`
+* **Sampling**: 2 warm-up rounds + 10 recorded rounds per scenario; continuous resize runs 50 steps from `640px` to `320px` per round (500 pooled step samples)
+
+### First Mount
+
+100 cards, in ms:
+
+| Scenario (100 items)              |  Wall P50 / P95 |   CPU P50 / P95 | Layout / Style |
+| --------------------------------- | --------------: | --------------: | -------------: |
+| CSS `-webkit-line-clamp`          |   31.90 / 33.00 |   11.37 / 25.23 |              1 |
+| `Truncate` (English, Canvas)      |   58.00 / 90.70 |   59.10 / 94.07 |            101 |
+| `Truncate` (CJK + `separator=""`) | 115.30 / 149.80 | 113.61 / 148.56 |            101 |
+| `TruncateGroup` (12 tags / card)  |  90.40 / 189.90 |  83.01 / 183.37 |             12 |
+| `Truncate` (CJK default, DOM)     | 298.10 / 340.30 | 289.34 / 339.44 |           2500 |
+| `Truncate` (`preserveMarkup`)     | 340.40 / 396.80 | 347.99 / 397.85 |           2500 |
+
+Note: `LayoutCount` and `RecalcStyleCount` were identical across all six scenarios and are shown together as `Layout / Style`.
+
+### Container Resize
+
+20 cards resized across 50 steps, in ms per step:
+
+| Scenario (20 items)               | Wall P50 / P95 | CPU P50 / P95 |
+| --------------------------------- | -------------: | ------------: |
+| CSS `-webkit-line-clamp`          |  16.70 / 18.00 |   1.49 / 1.73 |
+| `Truncate` (English, Canvas)      |  16.70 / 17.60 |   6.56 / 7.12 |
+| `Truncate` (CJK + `separator=""`) |  16.70 / 17.60 |   8.59 / 8.96 |
+| `TruncateGroup` (12 tags / card)  |  16.70 / 25.10 | 12.25 / 12.67 |
+| `Truncate` (CJK default, DOM)     |  16.70 / 22.20 | 14.33 / 15.07 |
+| `Truncate` (`preserveMarkup`)     |  25.00 / 33.50 | 22.27 / 25.12 |
+
+### Bundle Size
+
+| Output File            |       Raw |     Gzip |
+| ---------------------- | --------: | -------: |
+| `dist/index.mjs` (ESM) | 17.85 KiB | 6.54 KiB |
+| `dist/index.cjs` (CJS) | 18.97 KiB | 6.80 KiB |
+| `dist/index.js` (IIFE) | 18.97 KiB | 6.84 KiB |
+
+Zero runtime dependencies (`dependencies` is empty); only `react` and `react-dom` are declared as peer dependencies.
+
+## Practical Guidance
+
+* **Static multi-line clamping**: If you do not need expand/collapse controls, custom ellipsis elements, middle truncation, or `onTruncate` callbacks, native CSS `-webkit-line-clamp` remains the lightest option.
+* **Large English / Latin feeds**: The default Canvas path performs roughly 1 layout read per card on mount and stays at 60fps during 20-card continuous resize (6.56ms CPU per step).
+* **Large CJK feeds**: Pair long lists with virtualization so only visible cards mount; if native CJK punctuation rules are optional, passing `separator=""` reduces 100-card `LayoutCount` from 2500 to 101.
+* **Rich text and tag groups**: Enable `preserveMarkup` only when collapsed output needs live inline markup, and use `<TruncateGroup />` for indivisible tags, avatars, or buttons.
+
+---
+
+Language: en
+
+# MiddleTruncate
+
+Usage of the `MiddleTruncate` component.
+
+Source: https://truncate.js.org/reference/middle-truncate/
+
+A "middle ellipsis" component, when the content exceeds the limit of the parent's width, an ellipsis symbol will appear (similar to CSS's [text-overflow: ellipsis](https://developer.mozilla.org/en-US/docs/Web/CSS/text-overflow) effect), but its omission position can be specified in the middle of the text instead of the end.
+
+## Usage
+
+Use it like a normal component, just pass the long text as the `children` prop.
+
+```tsx
+import React from 'react'
+import { MiddleTruncate } from '@re-dev/react-truncate'
+
+const MyComponent: React.FC = () => {
+  return <MiddleTruncate end={10}>{longText}</MiddleTruncate>
+}
+```
+
+## When to use?
+
+For example, there are the following file paths of multiple files with the same name (or the scenario where the last information such as the delivery address of the express is more important):
+
+```bash
+path/to/foo/bar/baz.jpg
+path/to/foo/bar/baz.mp4
+```
+
+If you use trailing truncation, you will get a set of omitted text that looks the same, and you can't intuitively understand the difference between them:
+
+```bash
+path/to/foo/bar/baz…
+path/to/foo/bar/baz…
+```
+
+If you use middle truncation, such as this example, by finding the position of the last level `/` and setting its `end` prop on `<MiddleTruncate />` to retain the last level file name, you will get a clear truncation result:
+
+```bash
+path/to/foo/…/baz.jpg
+path/to/foo/…/baz.mp4
+```
+
+## Type Declarations
+
+This is the Props type of the component, inherits most of the Props from the [Truncate](https://truncate.js.org/reference/truncate/) component.
+
+Please note: Props removed from `TruncateProps` by `Omit` are ignored and will not be passed to the `<Truncate />` component.
+
+```tsx
+export type MiddleTruncateProps = Omit<
+  TruncateProps,
+  'middle' | 'lines' | 'width'
+>
+```
+
+## Live demo
+
+Here is a basic example that could theoretically be suitable for any project. Adjust the slider to control how it displays in different situations.
+
+[Interactive example](https://truncate.js.org/reference/middle-truncate/)
+
+---
+
+Language: en
+
+# ShowMore
+
+Usage of the `ShowMore` component.
+
+Source: https://truncate.js.org/reference/show-more/
+
+A "Show More" component, when the content exceeds the set number of display lines, an expand button will appear to view more content.
+
+## Basic Usage
+
+Use it like a normal component, just pass the long text as the `children` prop.
+
+`ShowMore` inherits the opt-in `preserveMarkup` prop from `Truncate`. Enable it when the collapsed state needs to keep rendered inline markup such as links or inline styles.
+
+[Interactive example](https://truncate.js.org/reference/show-more/)
+
+This is pseudo code. For example code, see [BasicShowMore.tsx](https://github.com/remanufacturing/react-truncate/blob/main/docs/src/components/examples/show-more/BasicShowMore.tsx) .
+
+```tsx
+import React from 'react'
+import { ShowMore } from '@re-dev/react-truncate'
+
+const MyComponent: React.FC = () => {
+  return <ShowMore lines={3}>{longText}</ShowMore>
+}
+```
+
+## Advanced Usage
+
+You can pass different props to achieve the display mode for different business scenarios.
+
+> Note: This package does not provide UI components that are not related to the core functions. You can refer to the sample code and implement it yourself with the UI framework components you are using, such as: [Shadcn UI](https://github.com/shadcn-ui/ui) , [Material UI](https://github.com/mui/material-ui) , etc.
+
+### Custom buttons
+
+If use custom React elements for the `more` / `less` props, you can bind the Ref value to the `<ShowMore />` component, and receive the `toggleLines` method through ref.
+
+[Interactive example](https://truncate.js.org/reference/show-more/)
+
+This is pseudo code. For example code, see [CustomButtonShowMore.tsx](https://github.com/remanufacturing/react-truncate/blob/main/docs/src/components/examples/show-more/CustomButtonShowMore.tsx) .
+
+```tsx
+import React, { useRef } from 'react'
+import {
+  ShowMore,
+  type ShowMoreRef,
+  type ShowMoreToggleLinesFn,
+} from '@re-dev/react-truncate'
+
+const MyComponent: React.FC = () => {
+  // The Toggle method will be passed back through `useImperativeHandle`
+  const ref = useRef<ShowMoreRef>(null)
+
+  // Custom buttons can be expanded and collapsed through this method
+  const toggleLines: ShowMoreToggleLinesFn = (e) => {
+    ref.current?.toggleLines(e)
+  }
+
+  return (
+    <ShowMore
+      ref={ref}
+      lines={3}
+      more={<MyMoreButton onClick={toggleLines} />}
+      less={<MyLessButton onClick={toggleLines} />}
+    >
+      {longText}
+    </ShowMore>
+  )
+}
+```
+
+### With Dialog
+
+In addition to replacing the UI of the button, you can also change its purpose. For example, the `more` button can be replaced with the ability to click to invoke a pop-up window or redirect to another page.
+
+[Interactive example](https://truncate.js.org/reference/show-more/)
+
+This is pseudo code. For example code, see [DialogShowMore.tsx](https://github.com/remanufacturing/react-truncate/blob/main/docs/src/components/examples/show-more/DialogShowMore.tsx) .
+
+```tsx
+const MyComponent: React.FC = () => {
+  return (
+    <ShowMore
+      ref={ref}
+      lines={3}
+      // Do not expand the text in its original position,
+      // but display it by opening the dialog box
+      more={<MyMoreButton onClick={openMyDialog} />}
+    >
+      {longText}
+    </ShowMore>
+  )
+}
+```
+
+### With Tooltip
+
+This is an excellent use of [#16](https://github.com/remanufacturing/react-truncate/discussions/16)! For cases where the original text is not very long, you can use components such as Tooltip to allow users to easily view the full content without having to manually click the expand button to view the full text.
+
+Hover the mouse over the text to view the full text.
+
+[Interactive example](https://truncate.js.org/reference/show-more/)
+
+This is pseudo code. For example code, see [TooltipShowMore.tsx](https://github.com/remanufacturing/react-truncate/blob/main/docs/src/components/examples/show-more/TooltipShowMore.tsx) 。
+
+```tsx
+const MyComponent: React.FC = () => {
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger>
+          <ShowMore lines={3} more={null}>
+            {longText}
+          </ShowMore>
+        </TooltipTrigger>
+
+        <TooltipContent>{longText}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  )
+}
+```
+
+## Type Declarations
+
+This is the Props type of the component, inherits most of the Props from the [Truncate](https://truncate.js.org/reference/truncate/) component.
+
+Please note: Props removed from `TruncateProps` by `Omit` are ignored and will not be passed to the `<Truncate />` component.
+
+```ts
+import type React from 'react'
+import { type TruncateProps } from '../Truncate'
+
+export interface ShowMoreProps
+  extends Omit<
+    TruncateProps,
+    'width' | 'middle' | 'end' | 'ellipsis' | 'onToggle'
+  > {
+  /**
+   * Expansion state when initialized
+   *
+   * @default false
+   *
+   * @since v0.5.0
+   */
+  defaultExpanded?: boolean
+
+  /**
+   * Controlled property
+   *
+   * The expanded state is controlled by the parent component
+   *
+   * @default undefined
+   *
+   * @since v0.5.0
+   */
+  expanded?: boolean
+
+  /**
+   * The label to display in the anchor element to show more
+   *
+   * If a valid React element is passed in,
+   * the built-in anchor element will not be rendered,
+   * and the React element will be rendered directly.
+   * (checked by `React.isValidElement` ).
+   *
+   * @since v0.4.0 supported React element
+   */
+  more?: React.ReactNode
+
+  /**
+   * The label to display in the anchor element to show less
+   *
+   * If a valid React element is passed in,
+   * the built-in anchor element will not be rendered,
+   * and the React element will be rendered directly.
+   * (checked by `React.isValidElement` ).
+   *
+   * @since v0.4.0 supported React element
+   */
+  less?: React.ReactNode
+
+  /**
+   * Class name(s) to add to the anchor elements,
+   * only valid for built-in anchor element,
+   */
+  anchorClass?: string
+
+  /**
+   * This callback function will be triggered
+   * when the component toggles the expanded/collapsed state.
+   *
+   * @param expanded - Current expand status
+   *
+   * @since v0.4.0
+   */
+  onToggle?: (expanded: boolean) => void
+}
+```
+
+This component supports React's reference forwarding.
+
+```ts
+/**
+ * If use custom React elements, You can use the `toggleLines`
+ * method to toggle between expand and collapse.
+ * This is the type of this method.
+ *
+ * @since v0.4.0
+ */
+export type ShowMoreToggleLinesFn = (
+  e: React.MouseEvent<HTMLSpanElement, MouseEvent>,
+) => void
+
+/**
+ * If use custom React elements for the `more` / `less` props,
+ * you can bind the Ref value to the `<ShowMore />` component
+ * and receive the `toggleLines` method through ref.
+ *
+ * @since v0.4.0
+ */
+export type ShowMoreRef = {
+  toggleLines: ShowMoreToggleLinesFn
+}
+```
+
+## Live demo
+
+Here is a basic example that could theoretically be suitable for any project. Adjust the controls to compare plain text, rich text, custom buttons, and preserveMarkup in different situations.
+
+[Interactive example](https://truncate.js.org/reference/show-more/)
+
+---
+
+Language: en
+
+# Truncate
+
+Usage of the `Truncate` component.
+
+Source: https://truncate.js.org/reference/truncate/
+
+A basic component for cropping text. Usually there is no need to use it directly. `<ShowMore />` and `<MiddleTruncate />` provided by this package are both extended based on this component.
+
+## Usage
+
+Use it like a normal component, just pass the long text as the `children` prop.
+
+If you need the collapsed state to keep rendered inline markup such as links, classes, or inline styles, enable `preserveMarkup`. This mode is opt-in because it does more work than the default plain-text truncation path.
+
+```tsx
+import React from 'react'
+import { Truncate } from '@re-dev/react-truncate'
+
+const MyComponent: React.FC = () => {
+  return (
+    <Truncate
+      lines={3}
+      ellipsis={
+        <span>
+          … <a href="/link/to/article">Read more</a>
+        </span>
+      }
+      onTruncate={(didTruncate) => {
+        console.log(didTruncate)
+      }}
+    >
+      {longText}
+    </Truncate>
+  )
+}
+```
+
+```tsx
+<Truncate lines={2} preserveMarkup>
+  Hello <a href="/docs">docs</a> and more content here
+</Truncate>
+```
+
+`preserveMarkup` is best-effort for rendered inline content. It is intended for inline elements such as `a`, `span`, `strong`, `em`, `code`, or components that finally render standard inline DOM nodes. Block layout and arbitrary custom component behavior are not guaranteed to be preserved in the collapsed state.
+
+Starting from `v0.7.0`, you can set `truncateAt="word"` to keep complete whitespace-delimited words on the last visible line instead of cutting mid-word. This also works with `ShowMore` and `preserveMarkup`:
+
+```tsx
+<Truncate lines={2} truncateAt="word">
+  {longText}
+</Truncate>
+```
+
+By default (`"character"`), truncation cuts at character boundaries to keep as much text as possible. In `"word"` mode, words that do not fit are omitted as a whole (if the first word itself exceeds the container width, only the ellipsis is rendered), while non-breaking spaces (`&nbsp;`) keep their phrase together. Languages without whitespace word boundaries can stick with the default mode. This option is ignored when `middle` is enabled.
+
+Hint: (Generally with React) if you want to preserve newlines from plain text, you need to do as follows:
+
+```js
+//...
+{
+  text.split('\n').map((line, i, arr) => {
+    const line = <span key={i}>{line}</span>
+
+    if (i === arr.length - 1) {
+      return line
+    } else {
+      return [line, <br key={i + 'br'} />]
+    }
+  })
+}
+//...
+```
+
+## Type Declarations
+
+This is the Props type of the component.
+
+```ts
+import type React from 'react'
+
+type DetailedHTMLProps = React.DetailedHTMLProps<
+  React.HTMLAttributes<HTMLSpanElement>,
+  HTMLSpanElement
+>
+
+export interface TruncateProps extends DetailedHTMLProps {
+  /**
+   * The raw text content to be truncated, rich text supported
+   */
+  children: React.ReactNode
+
+  /**
+   * Symbols for ellipsis parts
+   *
+   * @default '…'
+   */
+  ellipsis?: React.ReactNode
+
+  /**
+   * Specifies how many lines of text should be preserved until it gets
+   * truncated.
+   *
+   * 1. If not an safe integer, it will default to `0`
+   * 2. If less than `0` , it will default to `0`
+   * 3. If the value is `0` , it means not truncated
+   *
+   * Option conflict considerations: When the `middle` option is enabled, this
+   * option will always be `1`
+   *
+   * @since V0.4.0 add safe and positive integer check
+   * @default 1
+   */
+  lines?: number
+
+  /**
+   * If `true` , whitespace will be removed from before the ellipsis e.g. `words
+   * …` will become `words…` instead
+   *
+   * @default false
+   */
+  trimWhitespace?: boolean
+
+  /**
+   * Controls how truncation cuts the last visible line
+   *
+   * - `'character'`: Truncate at character boundaries to keep as much text as
+   *   possible
+   * - `'word'`: Keep complete whitespace-delimited words on the last line. If
+   *   the first word itself cannot fit, only the ellipsis is shown.
+   *
+   * Option conflict considerations: Ignored when the `middle` option is enabled
+   *
+   * @since V0.7.0
+   * @default 'character'
+   */
+  truncateAt?: 'character' | 'word'
+
+  /**
+   * Specify the width of the outer element,
+   *
+   * If specified, the calculation of the content will be based on this number.
+   *
+   * If not specified, it will be obtained based on the component's
+   * `parentElement.getBoundingClientRect().width`
+   */
+  width?: number
+
+  /**
+   * The separator for word segmentation
+   *
+   * By default, text uses whitespace as a word separator (e.g. English) and
+   * automatically follows native CJK wrapping. You only need to pass a custom
+   * separator if you have specific segmentation rules.
+   *
+   * @since V0.2.0
+   * @since V0.7.0 automatically follows native CJK wrapping by default
+   * @default ' '
+   */
+  separator?: string
+
+  /**
+   * Whether to truncate in the middle
+   *
+   * Option conflict considerations: When this option is enabled, the `lines`
+   * option will always be `1`
+   *
+   * @since V0.3.0
+   * @default false
+   */
+  middle?: boolean
+
+  /**
+   * Preserve rendered inline markup in collapsed output when possible
+   *
+   * @since V0.6.0
+   * @default false
+   */
+  preserveMarkup?: boolean
+
+  /**
+   * Number of characters to keep from the end of the text
+   *
+   * Always rounded down via `Math.floor`, and always treated as a position
+   * relative to the end, regardless of positive or negative.
+   *
+   * But if the end position exceeds the text length, the truncation position
+   * will be processed at the end.
+   *
+   * Option take effect considerations: This option will only take effect, when
+   * the `middle` option is enabled
+   *
+   * @since V0.3.0
+   * @default 5
+   */
+  end?: number
+
+  /**
+   * Callback function when truncation behavior is triggered
+   *
+   * @param didTruncate - Whether truncation occurs
+   */
+  onTruncate?: (didTruncate: boolean) => void
+}
+```
+
+---
+
+Language: en
+
+# TruncateGroup
+
+Usage of the `TruncateGroup` component.
+
+Source: https://truncate.js.org/reference/truncate-group/
+
+A group truncation component (added in `v0.7.0`) that treats each direct child as an indivisible item. When items overflow the allowed rows, the remaining ones are hidden behind an overflow indicator (`+N` by default). It works well for tag lists, avatar groups, and action buttons, and visible items keep their original React event handlers.
+
+## Usage
+
+Pass your items as direct children. By default, it keeps a single row and appends `+N` when items overflow.
+
+```tsx
+import React from 'react'
+import { TruncateGroup } from '@re-dev/react-truncate'
+
+const tags = ['React', 'TypeScript', 'UI', 'Accessibility', 'Docs', 'Testing']
+
+const TagList: React.FC = () => {
+  return (
+    <TruncateGroup>
+      {tags.map((tag) => (
+        <span key={tag} className="tag">
+          {tag}
+        </span>
+      ))}
+    </TruncateGroup>
+  )
+}
+```
+
+## When to use?
+
+Use `<TruncateGroup />` when you have a list of tags, badges, or avatars where cutting an item in half does not make sense—you want to show all complete items that fit and summarize the rest with `+3` or `3 more items`.
+
+## Type Declarations
+
+This is the Props type of the component, extending standard `div` HTML attributes.
+
+```ts
+/**
+ * Measurement result passed to `ellipsis` render functions and `onTruncate`
+ *
+ * @since V0.7.0
+ */
+export interface TruncateGroupResult {
+  /**
+   * Number of direct children currently rendered
+   */
+  visibleCount: number
+
+  /**
+   * Number of direct children hidden due to overflow
+   */
+  hiddenCount: number
+
+  /**
+   * Total number of direct children
+   */
+  totalCount: number
+
+  /**
+   * Whether any direct children were hidden
+   */
+  truncated: boolean
+}
+
+/**
+ * Props for the `<TruncateGroup />` component
+ *
+ * @since V0.7.0
+ */
+export interface TruncateGroupProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
+  /**
+   * Direct child elements to lay out as indivisible items (e.g. tags, avatars,
+   * buttons)
+   */
+  children: React.ReactNode
+
+  /**
+   * Maximum number of item rows to display before truncating
+   *
+   * Zero or invalid values disable truncation.
+   * Note: This limits rows of items, not text lines inside a single child.
+   *
+   * @default 1
+   */
+  lines?: number
+
+  /**
+   * Overflow indicator shown after the visible items when truncated
+   *
+   * Accepts a React node or a render function receiving the current counts.
+   *
+   * @default '+${hiddenCount}'
+   */
+  ellipsis?:
+    | React.ReactNode
+    | ((result: TruncateGroupResult) => React.ReactNode)
+
+  /**
+   * Callback fired after measurement settles and whenever the visible count
+   * changes
+   *
+   * @param result - Current visible and hidden item counts
+   */
+  onTruncate?: (result: TruncateGroupResult) => void
+}
+```
+
+A few notes when using it:
+
+* Item spacing defaults to `4px` and can be customized with standard CSS `gap` via `style` or `className`.
+* Hidden items are unmounted, so provide stable `key`s and keep persistent state in the parent component.
+* Container resizes and font loading are observed automatically. During SSR, all children are rendered initially until browser layout determines the visible prefix.
+
+## Live demo
+
+Adjust the slider to see how many tags fit at different container widths, and toggle “Custom indicator” to compare the default `+N` with a custom render function.
+
+[Interactive example](https://truncate.js.org/reference/truncate-group/)
+
+---
+
+Language: zh
+
+# React Truncate
+
+提供 `Truncate`、`MiddleTruncate` 和 `ShowMore` React 组件，用于截断多行跨度并添加省略号。
+
+Source: https://truncate.js.org/zh/
+
+## 开箱即用的组件
+
+### ShowMore
+
+带有 “展开” / “收起” 按钮的多行省略组件，可扩展更多的自定义功能。
+
+### MiddleTruncate
+
+比普通省略更有趣，可以指定位置以保留文本的首尾部分的内容，仅对中间内容处理省略的组件。
+
+### Truncate
+
+底层的基础组件，提供智能截短的功能处理，可根据您的业务需求封装更多的扩展能力。
+
+---
+
+Language: zh
+
+# 关于
+
+关于 Remanufacturing ，站在巨人的肩膀上，为布满灰尘的工具赋予新的生命！
+
+Source: https://truncate.js.org/zh/guides/about/
+
+站在巨人的肩膀上，为布满灰尘的工具赋予新的生命！
+
+## 为什么做这件事？
+
+有一些开源工具，本身代码质量很高、使用的人很多、基础功能也很稳定，但是很多年没有维护，无法继续适配宿主技术栈的最新版本，例如：
+
+1. 只适合 React 16 或以前的版本，不适用于现在的 React 18+ 或者未来版本
+2. 仅适配 Vue 2 而无法适配现在的 Vue 3
+
+除了以上问题，最重要的一点是：原作者已经长期没有再继续维护，也不再响应存储库下的 issue ，缺少对 BUG 的修复和功能新增。
+
+因此，从自用的角度和维持开源精神的角度，对这类项目 Fork 并进行了持续性地迭代。
+
+## 为什么是这个名字
+
+可以留意到本组织的包名都是基于 [@re-dev](https://www.npmjs.com/org/re-dev) 的 Scope ，它既包含了 Redevelopment 重新开发的含义，又包含了 Remanufacturing 再制造的意思。
+
+Redevelopment 可以简单的称之为 “翻新” ，但 Remanufacturing 却包含了更深一层的含义。
+
+在开发过程中，除了将旧的技术栈升级、简单使其适配宿主技术的发展之外，最终做出来的新产品，不仅严格按照原产品的标准保持原始功能的可用性、满足原来的用户需求，同时还会加入更多的新功能，为工具赋予更多的能力，满足更多新用户的期望。
+
+在这个过程中，非常贴近 Wikipedia 对 [Remanufacturing](https://en.wikipedia.org/wiki/Remanufacturing) 的解释：
+
+> Remanufacturing is "the rebuilding of a product to specifications of the original manufactured product using a combination of reused, repaired and new parts". It requires the repair or replacement of worn out or obsolete components and modules. Parts subject to degradation affecting the performance or the expected life of the whole are replaced. Remanufacturing is a form of a product recovery process that differs from other recovery processes in its completeness: a remanufactured machine should match the same customer expectation as new machines.
+
+简单的说，“翻新” 没有标准，而 “再制造” 是有标准和质量要求的。
+
+这就是本组织项目的愿景和工作方向。
+
+---
+
+Language: zh
+
+# 常见问题
+
+使用过程中常见的问题与处理说明。
+
+Source: https://truncate.js.org/zh/guides/faq/
+
+## 只有容器宽度变化（窗口尺寸没变）时，组件会自动更新吗？
+
+从 `v0.7.0` 开始会的。在支持 [ResizeObserver](https://developer.mozilla.org/zh-CN/docs/Web/API/ResizeObserver) 的浏览器里，组件会自动监听父容器尺寸变化，包括侧边栏拖拽缩放、容器从隐藏变为可见等场景；在不支持的环境中仍会回退到 `window.resize` 事件。
+
+以前为了解决类似问题（如 [#18](https://github.com/remanufacturing/react-truncate/issues/18)），常见做法是在容器缩放时手动改 `key` 强制重挂载。升级到 `v0.7.0` 之后不需要再这么做了，保持组件实例不变也能让 `<ShowMore />` 在缩放时保留当前的展开/收起状态。
+
+## Web 字体加载完成后，截断位置会重新计算吗？
+
+从 `v0.7.0` 开始会自动重算。即使容器宽度没有变化，字体加载完成后组件也会根据新的字形重新测量文本宽度；CSS `text-transform` 以及 Canvas 不可用时的降级测量也已在内部处理好，不需要额外配置。
+
+## 中文或中英文混排还需要传 `separator=""` 吗？
+
+从 `v0.7.0` 开始一般不需要了。默认已经支持中文等 CJK 语言的原生换行规则，也会识别 CSS 的 `word-break: break-all` 样式。如果业务有特殊的分词要求，依然可以传入自定义的 `separator`。
+
+## 这几个组件和常用选项该怎么选？
+
+* 需要 “展开 / 收起” 交互时，直接用 `<ShowMore />`。
+* 需要保留首尾、只省略中间内容（如文件路径、地址）时，用 `<MiddleTruncate />`。
+* 需要自定义省略节点或自行封装交互时，用基础组件 `<Truncate />`。
+* 英文等内容希望在最后一行保留完整单词时，给 `<Truncate />` 或 `<ShowMore />` 加上 `truncateAt="word"`（`v0.7.0+`）；默认按字符截断会尽量多保留文本。
+* 展示标签、头像、按钮组等不能被拆成半个的独立子项时，用 `<TruncateGroup />`（`v0.7.0+`）。
+
+---
+
+Language: zh
+
+# 快速上手
+
+关于 `@re-dev/react-truncate` 的入门介绍，本包提供了一系列用于截断多行文本、或者中间省略等文本省略场景的 React 组件。
+
+Source: https://truncate.js.org/zh/guides/getting-started/
+
+本包提供了一系列用于截断多行文本、或者中间省略等文本省略场景的 React 组件。
+
+## 简介
+
+这是来自 [react-truncate](https://github.com/pablosichert/react-truncate) 的 Fork 版本（基于 `v2.4.0` ）。
+
+在该版本的基础上进行了以下升级：
+
+1. 使用 React Hooks 代替 Class 语法，扩展对 React 18+ / 19+ 的支持
+2. 使用 TypeScript 重构源代码，提供更完善的类型声明（不再需要额外安装 `@types/react-truncate` 包）
+3. 内置了 `<ShowMore />` 组件（原作者的 [另一个包](https://github.com/pablosichert/react-show-more) ，对 `<Truncate />` 的封装，存在和 Truncate 相似的问题，也不再维护了）
+4. 内置了新增的 `<MiddleTruncate />` 组件实现文本在中间位置的省略裁剪（对 `<Truncate />` 的封装）
+5. 内置了 `<TruncateGroup />` 组件，用于按行保留完整的标签、头像等独立子节点（新增于 `v0.7.0` ）
+
+由于原始版本已经很长时间没有维护了，原作者也很少活跃，因此计划通过这个存储库来处理一些需要解决的问题，感谢原作者多年的付出。
+
+## 安装
+
+请在您的终端中运行以下命令，以将本包安装到您的项目中。
+
+### pnpm
+
+```bash
+pnpm add @re-dev/react-truncate
+```
+
+### npm
+
+```bash
+npm i @re-dev/react-truncate
+```
+
+### yarn
+
+```bash
+yarn add @re-dev/react-truncate
+```
+
+本包存在两个 React 的对等依赖 `react` 和 `react-dom` ，请一并安装（版本要求均为 React 16+ ）。
+
+## 使用 CDN
+
+如果您的项目使用了 CDN，请确保版本为 `v0.4.6` 或更高版本。CDN 入口文件提供了一个 [IIFE](https://developer.mozilla.org/zh-CN/docs/Glossary/IIFE) ，它注册了一个名为 `ReactTruncate` 的全局变量（可通过 `window.ReactTruncate` 访问）。
+
+### UNPKG
+
+```html
+<script src="https://unpkg.com/@re-dev/react-truncate" crossorigin></script>
+```
+
+### jsDelivr
+
+```html
+<script
+  src="https://cdn.jsdelivr.net/npm/@re-dev/react-truncate"
+  crossorigin
+></script>
+```
+
+注意：请确保在此脚本之前包含 React CDN，以避免运行时错误。
+
+```html
+<!-- React and ReactDOM -->
+<script
+  src="https://unpkg.com/react@18/umd/react.production.min.js"
+  crossorigin
+></script>
+<script
+  src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"
+  crossorigin
+></script>
+```
+
+## 构建产物
+
+本包提供了三种构建格式，允许您选择最适合您的开发环境或运行时要求的格式。
+
+|    文件名    |     目标环境     | 描述                               |
+| :-------: | :----------: | :------------------------------- |
+| index.mjs | Node.js 和浏览器 | ESM 模块，适用于现代浏览器和打包器              |
+| index.cjs |    Node.js   | CommonJS 模块，专为 Node.js 和传统捆绑程序设计 |
+|  index.js |      浏览器     | IIFE 模块，专为在浏览器中直接使用而设计           |
+
+它是如何工作的？
+
+* 使用 `import` 时，ESM 文件 (index.mjs) 将在受支持的环境中自动解析。
+* 使用 `require` 时，CommonJS 文件 (index.cjs) 将自动解析。
+* 对于浏览器环境，请使用 IIFE 文件 (index.js)，它会注册一个全局变量。
+
+package.json 中的导出内容是怎么样的？
+
+以下是本包定义其针对各种环境和工具的入口点，您还可以查看完整的 [package.json](https://github.com/remanufacturing/react-truncate/blob/main/package.json) 以供参考：
+
+```json
+{
+  "name": "@re-dev/react-truncate",
+  "files": ["dist"],
+  "main": "./dist/index.cjs", // Node.js 的 CommonJS 入口
+  "module": "./dist/index.mjs", // 现代打包器的 ESM 入口
+  "types": "./dist/index.d.ts", // TypeScript 类型声明
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs", // ESM 导入路径
+      "require": "./dist/index.cjs", // CommonJS 引入路径
+      "types": "./dist/index.d.ts" // 指定 TypeScript 类型路径
+    }
+  },
+  "browser": "./dist/index.js", //浏览器特定入口 (IIFE)
+  "unpkg": "./dist/index.js", // UNPKG CDN 入口 (IIFE)
+  "jsdelivr": "./dist/index.js" // jsDelivr CDN 入口 (IIFE)
+}
+```
+
+## 测试环境
+
+此包与流行的测试工具（如 [Jest](https://github.com/jestjs/jest)）兼容，默认情况下，`main` 字段将用作测试期间的入口点。但不同的项目也可能遇到测试环境运行错误或警告，以下是一些常见的场景及解决方法：
+
+1. 与 Canvas 相关的错误：
+
+由于此包依赖于 Canvas API（Node.js 中没有原生提供），因此在运行测试脚本时可能会出现错误。要解决此问题，您可以安装 Canvas 实现，例如 [node-canvas](https://github.com/Automattic/node-canvas)：
+
+### pnpm
+
+```bash
+pnpm add -D canvas
+```
+
+### npm
+
+```bash
+npm i -D canvas
+```
+
+### yarn
+
+```bash
+yarn add -D canvas
+```
+
+有关任何缺失依赖项的更多详细信息，请参阅错误日志。
+
+2. 使用不同的入口点
+
+如果您想在测试期间使用 ESM 模块而不是默认的 CommonJS 入口，您可以配置 Jest 的 [moduleNameMapper](https://jestjs.io/zh-Hans/docs/configuration#modulenamemapper-objectstring-string--arraystring) 来覆盖默认映射。
+
+例如：
+
+```js
+// jest.config.js
+module.exports = {
+  moduleNameMapper: {
+    '^@re-dev/react-truncate$':
+      '<rootDir>/node_modules/@re-dev/react-truncate/dist/index.mjs',
+  },
+}
+```
+
+## 致谢
+
+该项目的创建和开发，离不开这些令人惊叹的项目的灵感和想法。
+
+[Pablo Sichert](https://github.com/pablosichert)
+
+* [react-truncate](https://github.com/pablosichert/react-truncate)： 提供了 Truncate 的基础代码和设计思路，这一切开始的地方
+* [react-show-more](https://github.com/pablosichert/react-show-more)： 提供了 ShowMore 的基本代码和设计思想
+
+[Simão Garcia](https://github.com/Severancedev)
+
+* [Truncate.tsx](https://gist.github.com/Severancedev/fd4dc55b0d0ca170d8d23089bf28b01b): 提供了 react-truncate 从 Class Component 语法到 Functional Component 以及 TypeScript 转换的第一个版本
+
+## 贡献者
+
+https\://github.com/remanufacturing/react-truncate/graphs/contributors
+
+## License
+
+MIT License © 2023-PRESENT [chengpeiquan](https://github.com/chengpeiquan) .
+
+---
+
+Language: zh
+
+# 实现原理
+
+了解 `@re-dev/react-truncate` 各截断路径的测量机制、响应式更新策略与实测性能基线。
+
+Source: https://truncate.js.org/zh/guides/how-it-works/
+
+不同内容的截断诉求差别很大：纯英文文本可以用 Canvas 在内存中快速算完，中文排版要照顾浏览器原生换行规则，富文本需要保留 DOM 结构，而标签组必须保持每个子项完整。`@re-dev/react-truncate` 会根据当前组件和配置，自动选择对应成本最低的测量路径。
+
+## 测量路径一览
+
+| 路径                | 测量方式                 | 适用场景                              |
+| ----------------- | -------------------- | --------------------------------- |
+| 默认纯文本             | Canvas `measureText` | 英文等拉丁文本、或传 `separator=""`         |
+| CJK / `break-all` | 浏览器 DOM 换行           | 中日韩混排默认路径、`word-break: break-all` |
+| `preserveMarkup`  | 内联 DOM 高度二分          | 折叠态需保留链接与行内样式（按需）                 |
+| `TruncateGroup`   | 子节点边界框二分             | 标签、头像、按钮等不可拆分项                    |
+
+## 各路径的工作方式
+
+### 默认纯文本
+
+当内容不包含 CJK 字符、未开启 `preserveMarkup` 且样式未使用 `word-break: break-all` 时，`<Truncate />`（以及基于它的 `<ShowMore />`、`<MiddleTruncate />`）会先读取父容器内容宽度和当前元素的字体、字号、字重与 `letter-spacing`，同步到离屏 Canvas 上下文，随后完全在内存中通过 `canvas.measureText()` 计算每一行的截断位置，最后一次性提交渲染。
+
+当遇到 Canvas 无法还原的排版属性（如 `text-transform`、非默认 `word-spacing` / `font-variant`）或运行环境不支持 Canvas 时，组件会自动降级到隐藏的 DOM 测量节点，无需手动切换配置。
+
+### CJK 与 `break-all`
+
+中文、日文、韩文在浏览器中存在原生换行规则和行首行尾标点禁则，仅靠空格分词或逐字宽度相加很难与浏览器实际换行结果完全一致。因此从 `v0.7.0` 开始，在默认 `separator=" "` 下检测到文本包含 CJK 字符，或节点设置了 `word-break: break-all` 时，组件会转入 `browser-text` 路径，借助浏览器真实排版结果确定截断位置。
+
+如果你的业务是超长中文列表、对性能要求极高且不强求原生标点禁则，可以显式传入 `separator=""`，跳过 `browser-text` 回到纯 Canvas 路径（见下方实测数据）。
+
+### 内联富文本
+
+`preserveMarkup` 为按需开启选项。启用后，组件会收集并克隆折叠态所需的内联 DOM 节点，在隐藏测量容器内按行高做二分查找，从而在截断后尽量保留链接、类名和内联样式。由于涉及 DOM 节点操作和布局读取，只在确实需要保留折叠态富文本时开启即可。
+
+### 分组项截断
+
+`<TruncateGroup />`（新增于 `v0.7.0`）直接测量每个子项的边界框（`getBoundingClientRect`），通过二分查找在限定行数内选出能完整放下的最长前缀，并将剩余数量交给 `+N` 或自定义 `ellipsis`。因为操作单位是整个子项，布局重算次数远低于逐字符测量。
+
+### 容器与字体更新
+
+从 `v0.7.0` 开始，容器尺寸与 Web 字体变化均已自动处理：
+
+* **容器尺寸变化**：内置 `ResizeObserver` 监听父容器宽度变化（含侧边栏拖拽缩放、元素从隐藏变为可见），在回调中结合 `flushSync` 同步完成重算，避免缩放过程中闪出多余行数；不支持 `ResizeObserver` 的环境自动回退到 `window.resize`。
+* **Web 字体加载**：监听 `document.fonts.ready` 与 `loadingdone`，字体就绪后即使容器宽度未变也会自动重新测量。
+
+## 性能基线参考
+
+以下数据来自仓库内置的真实浏览器基准测试（源码位于 `bench/`，可在本地运行 `pnpm bench` 复现），将各路径与浏览器原生 CSS `-webkit-line-clamp` 基线放在同一环境下对比。
+
+**测试环境**
+
+* **系统与硬件**：macOS（Darwin 27.3.0，arm64），Apple M3 Max（14 逻辑核心）
+* **运行时与浏览器**：Node v22.19.0，Playwright Chromium 145.0.7632.6（headless），视口 `1440 × 900`
+* **采样方式**：每个场景 2 轮预热 + 10 轮正式采样；连续 Resize 每轮从 `640px` 缩至 `320px` 共 50 步（汇总 500 个单步样本）
+
+### 首屏批量渲染
+
+100 张卡片，单位 ms：
+
+| 场景（100 条）                       |    首屏 P50 / P95 |   CPU P50 / P95 | Layout / Style |
+| ------------------------------- | --------------: | --------------: | -------------: |
+| CSS `-webkit-line-clamp`        |   31.90 / 33.00 |   11.37 / 25.23 |              1 |
+| `Truncate`（纯英文，Canvas）          |   58.00 / 90.70 |   59.10 / 94.07 |            101 |
+| `Truncate`（中英 + `separator=""`） | 115.30 / 149.80 | 113.61 / 148.56 |            101 |
+| `TruncateGroup`（每卡 12 标签）       |  90.40 / 189.90 |  83.01 / 183.37 |             12 |
+| `Truncate`（中英默认，CJK DOM）        | 298.10 / 340.30 | 289.34 / 339.44 |           2500 |
+| `Truncate`（`preserveMarkup`）    | 340.40 / 396.80 | 347.99 / 397.85 |           2500 |
+
+注：上述 6 组场景的 `LayoutCount` 与 `RecalcStyleCount` 数值一致，合并列示为 `Layout / Style`。
+
+### 容器连续 Resize
+
+20 张卡片连续缩放 50 步的单步耗时，单位 ms：
+
+| 场景（20 条）                        | Wall P50 / P95 | CPU P50 / P95 |
+| ------------------------------- | -------------: | ------------: |
+| CSS `-webkit-line-clamp`        |  16.70 / 18.00 |   1.49 / 1.73 |
+| `Truncate`（纯英文，Canvas）          |  16.70 / 17.60 |   6.56 / 7.12 |
+| `Truncate`（中英 + `separator=""`） |  16.70 / 17.60 |   8.59 / 8.96 |
+| `TruncateGroup`（每卡 12 标签）       |  16.70 / 25.10 | 12.25 / 12.67 |
+| `Truncate`（中英默认，CJK DOM）        |  16.70 / 22.20 | 14.33 / 15.07 |
+| `Truncate`（`preserveMarkup`）    |  25.00 / 33.50 | 22.27 / 25.12 |
+
+### 产物体积与依赖
+
+| 构建产物                  |      原始大小 |     Gzip |
+| --------------------- | --------: | -------: |
+| `dist/index.mjs`（ESM） | 17.85 KiB | 6.54 KiB |
+| `dist/index.cjs`（CJS） | 18.97 KiB | 6.80 KiB |
+| `dist/index.js`（IIFE） | 18.97 KiB | 6.84 KiB |
+
+运行时零第三方依赖（`dependencies` 为空），仅声明 `react` 和 `react-dom` 为 peer 依赖。
+
+## 选型与性能建议
+
+* **纯静态多行省略**：如果不需要 “展开 / 收起” 按钮、自定义省略节点、中间省略或 `onTruncate` 回调，直接使用原生 CSS `-webkit-line-clamp` 始终是最轻量的方案。
+* **英文或拉丁文长列表**：默认走 Canvas 路径，100 条首屏仅约 1 次/卡的布局读取，20 条连续缩放也能保持 60fps（单步 CPU 6.56ms）。
+* **中文大列表**：如果一次性渲染上百条中文卡片且对首屏或重排敏感，建议配合虚拟滚动（只挂载视口内卡片）；在不强求浏览器标点禁则的场景下，传入 `separator=""` 可将 100 张卡的 Layout 次数从 2500 次降到 101 次。
+* **富文本与标签组**：`preserveMarkup` 仅在折叠态必须展示链接或行内样式时按需开启；标签、头像等不可拆分项优先使用 `<TruncateGroup />`。
+
+---
+
+Language: zh
+
+# MiddleTruncate
+
+Usage of the `MiddleTruncate` component.
+
+Source: https://truncate.js.org/zh/reference/middle-truncate/
+
+一个 “中间省略” 组件，当内容超过父级宽度的限制时，会出现省略符号（类似 CSS 的 [text-overflow: ellipsis](https://developer.mozilla.org/zh-CN/docs/Web/CSS/text-overflow) 效果），但是其省略位置可以指定在文本的中间，而非结尾。
+
+## 用法
+
+像普通组件一样使用它，只需将长文本作为 `children` prop 传递。
+
+```tsx
+import React from 'react'
+import { MiddleTruncate } from '@re-dev/react-truncate'
+
+const MyComponent: React.FC = () => {
+  return <MiddleTruncate end={10}>{longText}</MiddleTruncate>
+}
+```
+
+## 何时使用？
+
+例如有以下多个同名文件的文件路径（或者快递的收件地址等末尾的信息更重要的场景）：
+
+```bash
+path/to/foo/bar/baz.jpg
+path/to/foo/bar/baz.mp4
+```
+
+如果使用末尾省略，会得到一组看起来一样的省略文本，无法直观了解它们之间的区别：
+
+```bash
+path/to/foo/bar/baz…
+path/to/foo/bar/baz…
+```
+
+如果使用中间省略，例如本例子，通过查找最后一级 `/` 所在的位置，对 `<MiddleTruncate />` 设置其 `end` 属性，以保留最后一级文件名称，会得到一个清晰的省略结果：
+
+```bash
+path/to/foo/…/baz.jpg
+path/to/foo/…/baz.mp4
+```
+
+## 类型声明
+
+这是组件的 Props 类型，继承自 [Truncate](https://truncate.js.org/zh/reference/truncate/) 组件的大部分 Props 。
+
+请注意：从 `TruncateProps` 上被 `Omit` 掉的 Props 代表被忽略，不会传递给 `<Truncate />` 组件。
+
+```tsx
+export type MiddleTruncateProps = Omit<
+  TruncateProps,
+  'middle' | 'lines' | 'width'
+>
+```
+
+## 现场演示
+
+这是一个理论上适用于任何项目的基本示例，调整滑块，控制它在不同情况下的显示变化。
+
+[交互示例](https://truncate.js.org/zh/reference/middle-truncate/)
+
+---
+
+Language: zh
+
+# ShowMore
+
+Usage of the `ShowMore` component.
+
+Source: https://truncate.js.org/zh/reference/show-more/
+
+一个 “显示更多” 组件，当内容超过设定的显示行数时，会出现展开按钮以查看更多内容。
+
+## 基础用法
+
+像普通组件一样使用它，只需将长文本作为 `children` prop 传递。
+
+`ShowMore` 会继承 `Truncate` 的 `preserveMarkup` 能力。如果折叠态需要保留链接、类名或内联样式等已渲染的内联富文本，可按需启用它。
+
+[交互示例](https://truncate.js.org/zh/reference/show-more/)
+
+此为伪代码，示例代码见 [BasicShowMore.tsx](https://github.com/remanufacturing/react-truncate/blob/main/docs/src/components/examples/show-more/BasicShowMore.tsx) 。
+
+```tsx
+import React from 'react'
+import { ShowMore } from '@re-dev/react-truncate'
+
+const MyComponent: React.FC = () => {
+  return <ShowMore lines={3}>{longText}</ShowMore>
+}
+```
+
+## 高级用法
+
+可以传递不同的 Props ，实现不同业务场景需要的展示形式。
+
+> 注：本包不提供与核心功能无关的 UI 组件，您可以参考示例的代码，配合您正在使用的 UI 框架组件自行实现，例如： [Shadcn UI](https://github.com/shadcn-ui/ui) 、 [Material UI](https://github.com/mui/material-ui) 等等。
+
+### 自定义按钮
+
+如果使用自定义 React Elements 作为 `more` / `less` Props 的值，可以将 Ref 值绑定到 `<ShowMore />` 组件，并通过 ref 接收 `toggleLines` 方法。
+
+[交互示例](https://truncate.js.org/zh/reference/show-more/)
+
+此为伪代码，示例代码见 [CustomButtonShowMore.tsx](https://github.com/remanufacturing/react-truncate/blob/main/docs/src/components/examples/show-more/CustomButtonShowMore.tsx) 。
+
+```tsx
+import React, { useRef } from 'react'
+import {
+  ShowMore,
+  type ShowMoreRef,
+  type ShowMoreToggleLinesFn,
+} from '@re-dev/react-truncate'
+
+const MyComponent: React.FC = () => {
+  // Toggle 方法会通过 `useImperativeHandle` 回传
+  const ref = useRef<ShowMoreRef>(null)
+
+  // 自定义按钮可以通过该方法展开和折叠
+  const toggleLines: ShowMoreToggleLinesFn = (e) => {
+    ref.current?.toggleLines(e)
+  }
+
+  return (
+    <ShowMore
+      ref={ref}
+      lines={3}
+      more={<MyMoreButton onClick={toggleLines} />}
+      less={<MyLessButton onClick={toggleLines} />}
+    >
+      {longText}
+    </ShowMore>
+  )
+}
+```
+
+### 以弹窗展示
+
+除了替换按钮的 UI 外，还可以改变其用途，例如：可以将 “展开查看更多” 替换为点击唤起弹窗，或者重定向到另外一个页面的能力。
+
+[交互示例](https://truncate.js.org/zh/reference/show-more/)
+
+此为伪代码，示例代码见 [DialogShowMore.tsx](https://github.com/remanufacturing/react-truncate/blob/main/docs/src/components/examples/show-more/DialogShowMore.tsx) 。
+
+```tsx
+const MyComponent: React.FC = () => {
+  return (
+    <ShowMore
+      ref={ref}
+      lines={3}
+      // 不在原来的位置展开文本，而是通过打开对话框展示
+      more={<MyMoreButton onClick={openMyDialog} />}
+    >
+      {longText}
+    </ShowMore>
+  )
+}
+```
+
+### 配合文字提示
+
+这是来自 [#16](https://github.com/remanufacturing/react-truncate/discussions/16) 的优秀用法！对于原始文本并不是很长的情况，可以借助 Tooltip 等组件实现允许用户轻松查看完整内容、而无需手动点击展开按钮才能够查看全文的能力。
+
+将鼠标悬停在这段文字上面以查看全文。
+
+[交互示例](https://truncate.js.org/zh/reference/show-more/)
+
+此为伪代码，示例代码见 [TooltipShowMore.tsx](https://github.com/remanufacturing/react-truncate/blob/main/docs/src/components/examples/show-more/TooltipShowMore.tsx) 。
+
+```tsx
+const MyComponent: React.FC = () => {
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger>
+          <ShowMore lines={3} more={null}>
+            {longText}
+          </ShowMore>
+        </TooltipTrigger>
+
+        <TooltipContent>{longText}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  )
+}
+```
+
+## 类型声明
+
+这是组件的 Props 类型，继承自 [Truncate](https://truncate.js.org/zh/reference/truncate/) 组件的大部分 Props 。
+
+请注意：从 `TruncateProps` 上被 `Omit` 掉的 Props 代表被忽略，不会传递给 `<Truncate />` 组件。
+
+```ts
+import type React from 'react'
+import { type TruncateProps } from '../Truncate'
+
+export interface ShowMoreProps
+  extends Omit<
+    TruncateProps,
+    'width' | 'middle' | 'end' | 'ellipsis' | 'onToggle'
+  > {
+  /**
+   * 初始化时的扩展状态
+   *
+   * @default false
+   *
+   * @since v0.5.0
+   */
+  defaultExpanded?: boolean
+
+  /**
+   * 受控属性
+   *
+   * 展开状态由父组件控制
+   *
+   * @default undefined
+   *
+   * @since v0.5.0
+   */
+  expanded?: boolean
+
+  /**
+   * 在 “展开” 对应的锚元素上显示的文本
+   *
+   * 如果传入一个有效的 React Element ，内置的锚元素将不会被渲染，
+   * 会直接渲染为 React Element （通过 `React.isValidElement` 检查）
+   *
+   * @since v0.4.0 支持 React element
+   */
+  more?: React.ReactNode
+
+  /**
+   * 在 “收起” 对应的锚元素上显示的文本
+   *
+   * 如果传入一个有效的 React Element ，内置的锚元素将不会被渲染，
+   * 会直接渲染为 React Element （通过 `React.isValidElement` 检查）
+   *
+   * @since v0.4.0 支持 React element
+   */
+  less?: React.ReactNode
+
+  /**
+   * 添加到锚元素的类名，仅对内置锚元素有效
+   */
+  anchorClass?: string
+
+  /**
+   * 当组件切换展开/折叠状态时会触发该回调函数
+   *
+   * @param expanded - 当前的展开状态
+   *
+   * @since v0.4.0
+   */
+  onToggle?: (expanded: boolean) => void
+}
+```
+
+该组件支持 React 的引用转发。
+
+```ts
+/**
+ * 如果使用自定义 React Element ，可以使用 `toggleLines` 切换展开和折叠
+ * 这是这个方法的类型
+ *
+ * @since v0.4.0
+ */
+export type ShowMoreToggleLinesFn = (
+  e: React.MouseEvent<HTMLSpanElement, MouseEvent>,
+) => void
+
+/**
+ * 如果使用自定义 React Element 作为 `more` / `less` 的 Props 值
+ * 可以将 Ref 值绑定到 `<ShowMore />` 组件上用于接收 `toggleLines` 方法
+ *
+ * @since v0.4.0
+ */
+export type ShowMoreRef = {
+  toggleLines: ShowMoreToggleLinesFn
+}
+```
+
+## 现场演示
+
+这是一个理论上适用于任何项目的基本示例，可通过调节各项开关和滑块，对比纯文本、富文本、自定义按钮以及 preserveMarkup 在不同情况下的表现。
+
+[交互示例](https://truncate.js.org/zh/reference/show-more/)
+
+---
+
+Language: zh
+
+# Truncate
+
+Usage of the `Truncate` component.
+
+Source: https://truncate.js.org/zh/reference/truncate/
+
+裁剪文本的基础组件，通常不需要直接使用它，本包提供的 `<ShowMore />` 和 `<MiddleTruncate />` 均基于本组件进行扩展。
+
+## 用法
+
+像普通的组件一样使用它，只需要将长文本作为 `children` prop 传递。
+
+如果希望折叠态尽量保留已经渲染出来的内联富文本结构，例如链接、类名、内联样式等，可以启用 `preserveMarkup` 。该能力为按需开启，因为它比默认的纯文本裁剪路径有更高的计算开销。
+
+```tsx
+import React from 'react'
+import { Truncate } from '@re-dev/react-truncate'
+
+const MyComponent: React.FC = () => {
+  return (
+    <Truncate
+      lines={3}
+      ellipsis={
+        <span>
+          … <a href="/link/to/article">Read more</a>
+        </span>
+      }
+      onTruncate={(didTruncate) => {
+        console.log(didTruncate)
+      }}
+    >
+      {longText}
+    </Truncate>
+  )
+}
+```
+
+```tsx
+<Truncate lines={2} preserveMarkup>
+  Hello <a href="/docs">docs</a> and more content here
+</Truncate>
+```
+
+`preserveMarkup` 主要面向已经渲染为标准内联 DOM 的内容，例如 `a`、`span`、`strong`、`em`、`code`，以及最终输出这些节点的组件。对于块级布局和任意自定义组件在折叠态下的完整行为，不保证完全保留。
+
+从 `v0.7.0` 开始，如果你希望英文等以空格分词的文本在最后一行按完整单词截断（而不是把单词截成一半），可以设置 `truncateAt="word"`，`ShowMore` 和 `preserveMarkup` 同样支持该选项：
+
+```tsx
+<Truncate lines={2} truncateAt="word">
+  {longText}
+</Truncate>
+```
+
+默认按字符截断（`"character"`），以尽量保留更多内容；在 `"word"` 模式下，如果放不下某个单词就会整个省掉（首个单词本身就超出容器宽度时，会只显示省略号），不换行空格（`&nbsp;`）连接的短语会被当作一个整体。中文等没有空格分词边界的语言使用默认模式即可，中间省略（`middle`）会忽略此选项。
+
+提示：（通常使用 React）如果你想保留纯文本中的换行符，你需要执行以下操作：
+
+```js
+//...
+{
+  text.split('\n').map((line, i, arr) => {
+    const line = <span key={i}>{line}</span>
+
+    if (i === arr.length - 1) {
+      return line
+    } else {
+      return [line, <br key={i + 'br'} />]
+    }
+  })
+}
+//...
+```
+
+## 类型声明
+
+这是组件的 Props 类型。
+
+```ts
+import type React from 'react'
+
+type DetailedHTMLProps = React.DetailedHTMLProps<
+  React.HTMLAttributes<HTMLSpanElement>,
+  HTMLSpanElement
+>
+
+export interface TruncateProps extends DetailedHTMLProps {
+  /**
+   * 待截断的原始文本内容，支持富文本
+   */
+  children: React.ReactNode
+
+  /**
+   * 省略部分的符号
+   *
+   * @default '…'
+   */
+  ellipsis?: React.ReactNode
+
+  /**
+   * 限制当内容溢出时将被截断的行数
+   *
+   * 1. 如果不是安全整数，则默认为 `0`
+   * 2. 如果小于 `0` ，则默认为 `0`
+   * 3. 如果值为 `0` ，则表示不被截断
+   *
+   * 选项冲突注意事项： 当启用`middle`选项时，该选项将始终为 `1`
+   *
+   * @since V0.4.0 添加安全整数和正整数检查
+   * @default 1
+   */
+  lines?: number
+
+  /**
+   * 如果为 `true` ，省略号之前的空格将被删除 例如： `words …` 将成为 `words…` 而不是
+   *
+   * @default false
+   */
+  trimWhitespace?: boolean
+
+  /**
+   * 控制最后一行截断时的切分方式
+   *
+   * - `'character'`：按字符截断，尽量多保留内容
+   * - `'word'`：按完整单词截断（以空白字符分词）；首个单词就放不下时只显示省略号
+   *
+   * 选项冲突注意事项：当启用 `middle` 选项时，该选项会被忽略
+   *
+   * @since V0.7.0
+   * @default 'character'
+   */
+  truncateAt?: 'character' | 'word'
+
+  /**
+   * 指定外部元素的宽度，
+   *
+   * 如果指定，则内容的计算将基于此数字。
+   *
+   * 不指定的情况下将根据组件的 `parentElement.getBoundingClientRect().width` 获取
+   */
+  width?: number
+
+  /**
+   * 用于分词的分隔符
+   *
+   * 默认以空格作为分词约定（如英文），并自动遵循中文等 CJK 语言的原生换行规则；
+   * 仅当业务需要自定义分词规则时才需要传入此选项。
+   *
+   * @since V0.2.0
+   * @since V0.7.0 默认自动遵循 CJK 原生换行，无需再为中文传空字符串
+   * @default ' '
+   */
+  separator?: string
+
+  /**
+   * 启用在中间位置截断
+   *
+   * 选项冲突注意事项： 当启用此选项时，`lines` 选项将始终为 `1`
+   *
+   * @since V0.3.0
+   * @default false
+   */
+  middle?: boolean
+
+  /**
+   * 尽可能在折叠态保留已渲染的内联标记结构
+   *
+   * @since V0.6.0
+   * @default false
+   */
+  preserveMarkup?: boolean
+
+  /**
+   * 从文本末尾开始保留的字符数
+   *
+   * 始终通过 `Math.floor` 向下取整，并且不论正负数，都始终处理为相对于结尾的位置。
+   *
+   * 如果结束位置超出了文本长度时，截断位置会被处理在末尾。
+   *
+   * 选项生效注意事项： 该选项仅在 `middle` 选项启用时才会生效
+   *
+   * @since V0.3.0
+   * @default 5
+   */
+  end?: number
+
+  /**
+   * 触发截断行为时的回调函数
+   *
+   * @param didTruncate - 是否发生截断
+   */
+  onTruncate?: (didTruncate: boolean) => void
+}
+```
+
+---
+
+Language: zh
+
+# TruncateGroup
+
+Usage of the `TruncateGroup` component.
+
+Source: https://truncate.js.org/zh/reference/truncate-group/
+
+一个 “分组省略” 组件（新增于 `v0.7.0` ），会把每个直接子节点当作不可拆分的整体来排布，放不下时自动隐藏多余项并显示省略提示（默认 `+N` ）。适合标签列表、头像组、操作按钮组等场景，保留下来的子节点依然可以正常响应原有的 React 事件。
+
+## 用法
+
+像普通容器组件一样把子项放进去即可。默认只保留一行，超出后自动在末尾显示 `+N` 。
+
+```tsx
+import React from 'react'
+import { TruncateGroup } from '@re-dev/react-truncate'
+
+const tags = ['React', 'TypeScript', 'UI', '无障碍访问', '开发文档', '测试']
+
+const TagList: React.FC = () => {
+  return (
+    <TruncateGroup>
+      {tags.map((tag) => (
+        <span key={tag} className="tag">
+          {tag}
+        </span>
+      ))}
+    </TruncateGroup>
+  )
+}
+```
+
+## 何时使用？
+
+当你有一组标签、徽章或头像，希望空间不够时保留前面能完整放下的项，其余的收起来用 `+3` 或 `还有 3 项` 提示用户，就可以直接用 `<TruncateGroup />` 。
+
+## 类型声明
+
+这是组件的 Props 类型，继承自标准的 `div` HTML 属性（不包含 `children` 覆盖部分）。
+
+```ts
+/**
+ * 传递给 `ellipsis` 渲染函数和 `onTruncate` 回调的截断结果
+ *
+ * @since V0.7.0
+ */
+export interface TruncateGroupResult {
+  /**
+   * 当前可见的子项数量
+   */
+  visibleCount: number
+
+  /**
+   * 被隐藏的子项数量
+   */
+  hiddenCount: number
+
+  /**
+   * 子项总数
+   */
+  totalCount: number
+
+  /**
+   * 是否发生了截断
+   */
+  truncated: boolean
+}
+
+/**
+ * `<TruncateGroup />` 组件的 Props 类型
+ *
+ * @since V0.7.0
+ */
+export interface TruncateGroupProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
+  /**
+   * 作为不可拆分项排列的直接子节点（如标签、头像、按钮等）
+   */
+  children: React.ReactNode
+
+  /**
+   * 最多展示的子项行数
+   *
+   * 传入 `0` 或无效值时表示不截断。
+   * 注意：这里控制的是子项排列的行数，而不是单个子项内部的文本行数。
+   *
+   * @default 1
+   */
+  lines?: number
+
+  /**
+   * 发生截断时显示在末尾的省略提示
+   *
+   * 支持直接传 ReactNode，或传渲染函数根据当前计数自定义展示内容。
+   *
+   * @default '+${hiddenCount}'
+   */
+  ellipsis?:
+    | React.ReactNode
+    | ((result: TruncateGroupResult) => React.ReactNode)
+
+  /**
+   * 测量完成以及可见数量变化时触发的回调函数
+   *
+   * @param result - 当前可见与隐藏的子项计数
+   */
+  onTruncate?: (result: TruncateGroupResult) => void
+}
+```
+
+使用时的几个小细节：
+
+* 子项默认间距为 `4px`，需要调整时直接通过 `style` 或 `className` 覆盖 CSS `gap` 即可。
+* 被隐藏的子项会从 DOM 中卸载，因此请为每个子项提供稳定的 `key`，如果有需要长期保留的状态建议放在父组件管理。
+* 组件会自动监听容器宽度和字体加载变化；在服务端渲染阶段会先输出全部子项，等浏览器端完成测量后再展示实际可见的前缀。
+
+## 现场演示
+
+调节滑块可以查看不同父级宽度下保留的标签数量，打开 “自定义提示” 可以对比默认的 `+N` 和自定义渲染函数的效果。
+
+[交互示例](https://truncate.js.org/zh/reference/truncate-group/)
